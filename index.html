@@ -455,7 +455,7 @@
 </script>
 
     <!-- 首屏使用裝置字型，不必等待下載中文字型。 -->
-    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261127-home-heading-v1">
+    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261129-group-v1">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18531924540"></script>
     <script>
@@ -830,7 +830,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             <div class="hp-mode-heading"><span>這次想怎麼取貨？</span><a href="delivery.html" target="_blank" rel="noopener">查看配送說明 ↗</a></div>
             <div class="delivery-method-group hp-mode-placeholder" aria-hidden="true">
                 <div class="radio-label"><span class="hp-mode-placeholder-dot hp-selected"></span><span><span class="hp-mode-name">門市自取</span><span class="hp-mode-sub">依商品起訂量</span></span></div>
-                <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">冷藏宅配</span><span class="hp-mode-sub">6杯的倍數出貨</span></span></div>
+                <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">冷藏宅配</span><span class="hp-mode-sub">杯數自由選擇</span></span></div>
                 <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">預約外送</span><span class="hp-mode-sub">彰化指定區・12杯起</span></span></div>
             </div>
         </section>
@@ -1164,7 +1164,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
     <div>• 1-2 盒 (6-12入)：$130</div>
     <div>• 3-8 盒 (18-48入)：$170</div>
     <div>• 9 盒以上：$210</div>
-    <div style="font-size:0.85rem; color:#D84315; margin-top:8px;">* 為確保運送安全，宅配請以「6的倍數」下單 (整盒出貨)。</div>
+    <div style="font-size:0.85rem; color:#D84315; margin-top:8px;">* 宅配杯數自由選擇，店家會依數量妥善包裝。</div>
 </div>
 
                     <div id="scheduled-delivery-info-box" class="info-box" style="display:none;">
@@ -2205,7 +2205,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
                 const city = document.getElementById('cust-city').value;
                 const detailAddr = document.getElementById('cust-addr-detail').value.trim();
                 if (!city || !detailAddr) { alert("冷藏宅配訂單請填寫完整的配送地址資訊"); return; }
-                if (currentTotalCups < 6 || currentTotalCups % 6 !== 0) { alert(`為了長途低溫運送防震，宅配奶酪至少需 6 杯，且總數必須為 6 的倍數。\n目前購物車內共有：${currentTotalCups} 杯`); return; }
+                if (currentTotalCups < 1) { alert(`為了長途低溫運送防震，宅配請至少選購 1 杯奶酪或烤布丁。\n目前購物車內共有：${currentTotalCups} 杯`); return; }
             }
             if (delivery === '預約外送') {
                 const scheduledVillage = document.getElementById('scheduled-delivery-village').value;
@@ -2911,7 +2911,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
                 const cityCheck = document.getElementById('cust-city').value;
                 const addrCheck = document.getElementById('cust-addr-detail').value.trim();
                 if (!cityCheck || !addrCheck) { alert("冷藏宅配訂單請填寫完整地址資訊"); goToStep(1); return; }
-                if (currentTotalCups < 6 || currentTotalCups % 6 !== 0) { alert(`宅配奶酪至少需 6 杯，且總數必須為 6 的倍數。\n目前共有 ${currentTotalCups} 杯`); goToStep(1); return; }
+                if (currentTotalCups < 1) { alert(`宅配請至少選購 1 杯奶酪或烤布丁。\n目前共有 ${currentTotalCups} 杯`); goToStep(1); return; }
             }
             if (delivery === '預約外送') {
                 const scheduledVillageCheck = document.getElementById('scheduled-delivery-village').value;
@@ -3589,5 +3589,5 @@ html.hp-pending #checkout-bottom-bar { display:none; }
     </div>
 <script defer src="assets/pricing-20261029.js?v=20261112-minimum-order-v1"></script>
 <script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1"></script>
-<script defer src="assets/shop-20261123-merchant.js?v=20261127-home-heading-v1"></script></body>
+<script defer src="assets/shop-20261123-merchant.js?v=20261129-group-v1"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
 </html>

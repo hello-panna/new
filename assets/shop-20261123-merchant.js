@@ -84,7 +84,7 @@ function hpMount(){
   globalModes.id='hp-mode-wrap';
   const modeHeading=globalModes.querySelector('.hp-mode-heading')||hpEl('div','hp-mode-heading','<span>這次想怎麼取貨？</span><a href="delivery.html" target="_blank" rel="noopener">查看配送說明 ↗</a>');
   globalModes.replaceChildren(modeHeading,modes);hpId('shop-view').before(globalModes);
-  const modeDetails={自取:['門市自取','依商品起訂量'],宅配:['冷藏宅配','6杯的倍數出貨'],預約外送:['預約外送','彰化指定區・12杯起']};
+  const modeDetails={自取:['門市自取','依商品起訂量'],宅配:['冷藏宅配','杯數自由選擇'],預約外送:['預約外送','彰化指定區・12杯起']};
   modes.querySelectorAll('label').forEach(label=>{const input=label.querySelector('input'),d=modeDetails[input.value];input.setAttribute('onchange','hpRequestMode(this.value)');label.querySelector('span').innerHTML='<span class="hp-mode-name">'+d[0]+'</span><span class="hp-mode-sub">'+d[1]+'</span>';});
   const oldModeLabel=delivery.querySelector(':scope > .form-label');if(oldModeLabel)oldModeLabel.remove();
   const hero=hpId('hp-home-hero')||hpEl('section','hp-hero','<div><div class="hp-eyebrow">HANDMADE IN CHANGHUA</div><h1>今天，想吃哪一杯呢？</h1><p>鮮奶酪・烤布丁・六入禮盒，慢慢挑你喜歡的口味。</p></div><div class="hp-hero-note">自取依各商品起訂量，六杯剛好成盒。<br>奶酪與布丁可混搭，價格依選購口味計算。</div>');
@@ -276,7 +276,7 @@ function hpCartHtml(q){
   let content=cart.map((p,i)=>'<div class="hp-cart-line"><img '+productImageAttributes(p.image,'50px')+' alt="'+hpEsc(hpProductTitle(p))+'" width="50" height="50" decoding="async"><div><div class="hp-cart-name">'+hpEsc(hpProductTitle(p))+'</div><div class="hp-cart-extra">每'+(p.id===13?'只':isSnowflakeItem(p)?'包':'杯')+' '+p.price+'元</div>'+hpQtyHtml(i,p.quantity,hpProductTitle(p))+'</div><div class="hp-cart-price">'+hpMoney(p.price*p.quantity)+'</div></div>').join('');
   content = hpMinimumQuantityNotice() + content;
   if(q.freeBags)content+='<div class="hp-gift-row">贈品｜保冷袋 '+q.freeBags+'只（不計甜點杯數）</div>';
-  if(hpMode()==='宅配'&&q.cups%6)content+='<div class="hp-cart-progress">宅配需整盒出貨，目前'+q.cups+'杯，再挑'+(6-q.cups%6)+'杯就能裝滿下一盒。</div>';
+
   if(hpMode()==='預約外送'&&q.cups<12)content+='<div class="hp-cart-progress">預約外送12杯起，目前還差'+(12-q.cups)+'杯。</div>';
   if(hpMode()==='宅配'&&q.raw<2000){const target=q.raw<1200?1200:2000;content+='<div class="hp-cart-progress">再買 '+hpMoney(target-q.raw)+'，'+(target===1200?'運費可折50元':'即可享宅配免運')+'。<progress max="'+target+'" value="'+q.raw+'"></progress>'+(q.raw===1980&&menuData.find(p=>p.id===21).price===60&&cart.filter(p=>p.price===55&&isDessertItem(p)).reduce((a,p)=>a+p.quantity,0)>=4?'<button class="hp-link-btn" onclick="hpUpgradeDialog()">選4杯升級抹茶烤布丁，剛好達免運</button>':'')+'</div>';}
   if(q.cups&&q.cups%12)content+='<div class="hp-cart-extra" style="margin:12px 0">再挑'+(12-q.cups%12)+'杯甜點，多送一只保冷袋。</div>';
@@ -316,7 +316,7 @@ function hpUpdateDateSettings(mode){
   hpRenderCalendar();
   if(previous&&!hpId('pickup-slot-select').value){hpId('hp-date-error').textContent='因商品、杯數或取貨設定調整，原日期已不適用，請重新選擇。';}
   hpId('hp-mode-summary').textContent=hpMode()==='自取'?'門市自取｜彰化市中正路一段403號':hpMode()==='宅配'?'冷藏宅配｜選擇的是出貨日，實際到貨依物流安排。':'彰化市預約外送｜12杯起，實際時段由店家確認。';
-  const deliveryInfo=hpId('delivery-info-box');deliveryInfo.innerHTML='<strong>新竹物流・冷藏宅配</strong><div>1–2盒130元，3–8盒170元，9盒以上210元。</div><div>折扣前商品滿1,200元，運費折50元；滿2,000元免運。</div><div>甜點以6杯的倍數出貨，咖啡不提供宅配。</div>';
+  const deliveryInfo=hpId('delivery-info-box');deliveryInfo.innerHTML='<strong>新竹物流・冷藏宅配</strong><div>1–12杯130元，13–48杯170元，49杯以上210元。</div><div>折扣前商品滿1,200元，運費折50元；滿2,000元免運。</div><div>甜點以杯數自由選擇，咖啡不提供宅配。</div>';
 }
 function hpRenderCalendar(){
   if(!hpId('hp-calendar'))return;const dates=Object.keys(hp.dateGroups);if(!hp.calendarMonth){hpId('hp-calendar').innerHTML='<p class="hp-subtle" style="grid-column:1/-1">目前沒有開放日期，請聯絡好酪。</p>';return;}
@@ -368,8 +368,8 @@ function hpValidateCart(){
     return false;
   }
   const q = hpGetQuote();
-  if (hpMode() === '宅配' && (q.cups < 6 || q.cups % 6)) {
-    hpToast('宅配甜點需6杯的倍數，目前' + q.cups + '杯');
+  if (hpMode() === '宅配' && q.cups < 1) {
+    hpToast('宅配請至少選購1杯奶酪或烤布丁');
     openCartModal();
     return false;
   }
