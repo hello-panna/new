@@ -1,0 +1,30 @@
+.hp-shared-packing-dialog {
+  width: min(560px, calc(100% - 24px)); max-height: min(86dvh, 760px); margin: auto;
+  padding: 20px; border: 1px solid #e8dbd0; border-radius: 18px; color: #49382e; background: #fffdf9;
+  overflow: auto; overscroll-behavior: contain; text-align: start;
+}
+.hp-shared-packing-dialog::backdrop { background: #36282080; }
+.hp-shared-packing-dialog h2,.hp-shared-packing-dialog h3,.hp-shared-packing-dialog p { margin: 0 0 12px; }
+.hp-shared-packing-dialog h3 small { display: inline; margin-left: 8px; }
+.hp-shared-dialog-head,.hp-shared-box-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hp-shared-packing-dialog button {
+  min-height: 44px; padding: 8px 14px; border: 1px solid #805b47; border-radius: 9px;
+  color: white; background: #805b47; font: 600 15px/1.35 system-ui, sans-serif; cursor: pointer;
+}
+.hp-shared-packing-dialog button.secondary { color: #805b47; background: white; }
+.hp-shared-packing-dialog button:disabled { opacity: .5; cursor: default; }
+.hp-shared-packing-dialog input { width: 100%; min-height: 44px; padding: 9px 10px; border: 1px solid #cdbbad; border-radius: 8px; font-size: 16px; }
+.hp-shared-packing-dialog label { display: block; font-weight: 600; margin: 8px 0; }
+.hp-shared-packing-dialog small { display: block; color: #6e5b4e; font-size: 13px; }
+.hp-shared-box-complete { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 5px 12px; padding: 10px 0; border-top: 1px solid #e8dbd0; overflow-wrap: anywhere; }
+.hp-shared-box-complete label { grid-column: 1/-1; }
+.hp-shared-box-draft { background: #faf5ee; padding: 12px; border-radius: 12px; }
+.hp-shared-box-slots { list-style: none; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); margin: 0 0 10px; padding: 0; gap: 5px; }
+.hp-shared-box-slots li { min-height: 42px; display: grid; place-items: center; border: 1px dashed #bfa798; border-radius: 10px; background: white; font-size: 12px; padding: 2px; text-align: center; overflow-wrap: anywhere; }
+.hp-shared-box-slots li.filled { border-style: solid; color: #3e5845; background: #eaf1e7; }
+.hp-shared-box-option { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #e8dbd0; overflow-wrap: anywhere; }
+.hp-shared-stepper { display: flex; align-items: center; gap: 7px; }
+.hp-shared-stepper button { width: 44px; padding: 0; }
+.hp-shared-box-finish { width: 100%; margin-top: 12px; }
+.hp-shared-packing-dialog :focus-visible { outline: 3px solid #b7815d; outline-offset: 2px; }
+@media(max-width: 390px) { .hp-shared-packing-dialog { padding: 12px; } }

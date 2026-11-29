@@ -18,22 +18,6 @@ input[type="date"], input[type="datetime-local"] {display: block; min-height: 46
 .shipping-rates > div {border: 1px solid var(--line); background: var(--paper); padding: 8px; border-radius: 8px}
 .shipping-rates dt {font-size: 14px}
 .shipping-rates dd {margin: 0; font-weight: 700; font-variant-numeric: tabular-nums}
-.packing-editor {margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px}
-.packing-editor summary {font-size: 17px; font-weight: 700; color: var(--brand)}
-.packing-editor summary span {font-size: .82em; font-weight: 500}
-.packing-editor > p {margin: 8px 0}
-.packing-error {color: #9e382a}
-.packing-complete {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line)}
-.packing-complete .packing-note {grid-column: 1 / -1; margin: 4px 0 0}
-#packing-draft {margin-top: 14px}
-#packing-draft h3 small {display: inline; margin-inline-start: 6px}
-.packing-slots {list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 0}
-.packing-slots li {min-height: 40px; display: grid; place-items: center; background: #f7f2ec; color: #786555; border: 1px dashed #d4bdae; border-radius: 9px; padding: 2px; font-size: .82rem; text-align: center; overflow-wrap: anywhere}
-.packing-slots li.filled {background: #eaf1e7; color: #446048; border-color: #a4b7a2; border-style: solid}
-.packing-option {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line)}
-.packing-stepper {display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums}
-.packing-stepper span {min-width: 1ch; text-align: center}
-.packing-stepper button {width: 44px; height: 44px; min-height: 44px; padding: 0}
 .packing-lines {padding-inline-start: 1.1em; margin: 6px 0; color: #705644}
 .packing-lines li + li {margin-top: 3px}
 .group-order-table td.items {min-width: 0; overflow-wrap: anywhere}
@@ -49,14 +33,54 @@ input[type="date"], input[type="datetime-local"] {display: block; min-height: 46
     .group-order-table td .inline input {flex-grow: 0}
 }
 @media (max-width: 390px) {
-    .group-member-data .actions > button {flex: 1 1 100%}
-    .packing-editor {padding: 10px}
     .shipping-rates {grid-template-columns: 1fr}
     .shipping-rates > div {display: flex; justify-content: space-between; gap: 8px}
-    .packing-slots {gap: 4px}
     .product .copy {padding: 12px}
     .grid {gap: 10px}
 }
 @media print { .packing-lines {color: black} .group-order-table tr {break-inside: avoid} }
 
 .payment-method-help{margin:-4px 0 12px}
+
+.gp-gift-example { display: grid; grid-template-columns: minmax(100px,145px) minmax(0,1fr); gap: 16px; align-items: center; margin: 0 0 20px; padding: 12px; border: 1px solid var(--line); background: #fffdf9; border-radius: 14px; }
+.gp-gift-example img { width: 100%; height: 128px; object-fit: cover; object-position: 50% 70%; border-radius: 9px; }
+.gp-gift-example h2,.gp-gift-example p { margin: 0 0 6px; }
+.gp-gift-example h2 { font-size: 20px; }
+.gp-member-categories { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.gp-member-categories [aria-pressed="true"] { color: white; background: var(--brand); }
+.gp-member-photo { position: relative; }
+.gp-ranking { position: absolute; z-index: 1; inset: 10px auto auto 10px; padding: 4px 9px; border-radius: 7px; color: white; background: #b34b2f; font-weight: 700; font-size: 13px; }
+.gp-member-product { display: flex; flex-direction: column; }
+.gp-member-product .copy { display: flex; flex: 1; flex-direction: column; }
+.gp-member-product [data-member-tile] { margin-top: auto; }
+.gp-member-product .copy button.wide { padding: 8px 4px; }
+.hp-shared-qty { display: flex; align-items: center; gap: 5px; max-width: 160px; }
+.hp-shared-qty button { width: 44px; min-height: 44px; flex-shrink: 0; padding: 0; color: var(--brand); background: white; border-color: var(--line); }
+.hp-shared-qty input { flex: 1; width: 32px; padding: 4px 0; text-align: center; appearance: textfield; border-color: var(--line); font-variant-numeric: tabular-nums; }
+.hp-shared-qty input::-webkit-outer-spin-button,.hp-shared-qty input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.gp-member-bar { position: sticky; z-index: 3; bottom: 0; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 10px; padding: 10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; margin-top: 14px; box-shadow: 0 -5px 24px #63442f16; }
+.gp-member-bar button { padding: 9px 12px; }
+.gp-member-bar .secondary { display: block; text-align: start; }
+.gp-member-bar small { font-weight: 400; }
+.gp-member-cart-dialog { width: min(535px,calc(100% - 24px)); max-height: 86dvh; border: 1px solid var(--line); border-radius: 17px; padding: 18px; background: var(--paper); color: var(--ink); overflow: auto; }
+.gp-member-cart-dialog::backdrop { background: #36282080; }
+.gp-member-cart-dialog h2 { margin-bottom: 8px; }
+.gp-member-cart-dialog .hp-cart-line { display: grid; grid-template-columns: 50px minmax(0,1fr) auto; align-items: start; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.gp-member-cart-dialog .hp-cart-line img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+.gp-member-cart-dialog .hp-cart-name { font-weight: 700; overflow-wrap: anywhere; }
+.gp-member-cart-dialog .hp-cart-extra { font-size: 14px; color: var(--muted); }
+.gp-member-cart-dialog .hp-cart-price { text-align: end; font-weight: 700; }
+.gp-member-cart-dialog .hp-shared-qty { margin-top: 4px; }
+.gp-member-cart-actions,.gp-cart-packing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.gp-cart-packing { padding: 10px; background: #faf5ee; border-radius: 10px; }
+.gp-review-packing { padding: 8px 0; }
+.gp-pending-notice .actions { margin-top: 8px; }
+.gp-pending-notice p { margin: 6px 0; }
+@media(max-width: 390px) {
+  .gp-gift-example { grid-template-columns: 90px minmax(0,1fr); gap: 10px; }
+  .gp-gift-example img { height: 112px; }
+  .gp-gift-example h2 { font-size: 17px; }
+  .gp-member-product .hp-shared-qty button { width: 38px; }
+  .gp-member-cart-dialog { padding: 12px; }
+  .gp-member-bar { gap: 5px; }
+}

@@ -3,6 +3,7 @@
 const hp = {manualCouponCode:'',category:'all',benefits:{},benefitKey:'',benefitSeq:0,backendReady:false,selection:'auto',quote:null,calendarMonth:'',dateGroups:{},lastDate:'',receipt:null,lastFocus:null,toastTimer:0,busy:false,preview:!['https://www.hello-panna.com','https://hello-panna.com'].includes(location.origin)};
 const hpOldDateSettings=updateDateSettings;
 const hpOriginalBridge=sendOrderServiceRequest;
+const hpOriginalOpenBoxing=openBoxingModal;
 const hpOriginalCloseBoxing=closeBoxingModal;
 const hpOriginalSaveBox=saveCurrentBox;
 const hpOriginalUnpackBox=unpackBox;
@@ -190,7 +191,8 @@ function hpSnowflakeDateValid(value,now=new Date()){
 }
 function hpProductMedia(p,context){
   const images=p.images||[p.image];
-  if(images.length<2)return context==='detail'?'<img '+productImageAttributes(p.image,'(max-width:460px) calc(100vw - 32px), 460px')+' alt="'+hpEsc(hpProductTitle(p))+'" width="800" height="800" decoding="async">':'<button class="hp-image-button" onclick="hpProductDetails('+p.id+')" aria-label="查看'+hpEsc(hpProductTitle(p))+'詳細介紹"><div class="menu-img-container">'+renderMenuImage(p)+'</div>'+(p.badge?'<span class="hp-badge">'+hpEsc(p.badge)+'</span>':'')+'</button>';
+  const badge=window.HelloPannaOrderSelection?.rank(p.id)||p.badge;
+  if(images.length<2)return context==='detail'?'<img '+productImageAttributes(p.image,'(max-width:460px) calc(100vw - 32px), 460px')+' alt="'+hpEsc(hpProductTitle(p))+'" width="800" height="800" decoding="async">':'<button class="hp-image-button" onclick="hpProductDetails('+p.id+')" aria-label="查看'+hpEsc(hpProductTitle(p))+'詳細介紹"><div class="menu-img-container">'+renderMenuImage(p)+'</div>'+(badge?'<span class="hp-badge">'+hpEsc(badge)+'</span>':'')+'</button>';
   const id='hp-gallery-'+context+'-'+p.id;
   return '<div class="hp-product-gallery"><div class="hp-swipe-gallery" id="'+id+'" tabindex="0" aria-label="'+hpEsc(hpProductTitle(p))+'，可左右滑動查看'+images.length+'張照片" onscroll="hpGallerySync(this)" onkeydown="hpGalleryKey(event,this)">'+images.map((src,i)=>{
     const image='<img '+productImageAttributes(src,context==='detail'?'(max-width:460px) calc(100vw - 32px), 460px':MEDIA_IMAGE_SIZES)+' alt="'+hpEsc(hpProductTitle(p))+'商品照片 '+(i+1)+'／'+images.length+'" width="600" height="600" loading="lazy" decoding="async" draggable="false">';
@@ -218,7 +220,7 @@ function hpMinimumQuantityNotice() {
 function hpRenderMenu(){
   const cats=[['all','全部'],['popular','人氣'],['dessert','鮮奶酪'],['pudding','烤布丁'],['coffee','咖啡'],['snowflake','雪花酥'],['bag','保冷袋']];
   hpId('hp-categories').innerHTML=cats.map(([k,v])=>'<button type="button" role="tab" aria-selected="'+(hp.category===k)+'" onclick="hpCategory(\''+k+'\')">'+v+'</button>').join('');
-  const selected=menuData.filter(p=>hp.category==='all'||(hp.category==='popular'&&[1,2,7].includes(p.id))||(hp.category==='dessert'&&isPannaCottaItem(p))||(hp.category==='pudding'&&isPuddingItem(p))||(hp.category==='coffee'&&isCoffeeItem(p))||(hp.category==='snowflake'&&isSnowflakeItem(p))||(hp.category==='bag'&&p.id===13));
+  const selected=menuData.filter(p=>hp.category==='all'||(hp.category==='popular'&&(window.HelloPannaOrderSelection?.rank(p.id)||[1,2,7].includes(p.id)))||(hp.category==='dessert'&&isPannaCottaItem(p))||(hp.category==='pudding'&&isPuddingItem(p))||(hp.category==='coffee'&&isCoffeeItem(p))||(hp.category==='snowflake'&&isSnowflakeItem(p))||(hp.category==='bag'&&p.id===13));
   hpId('hp-menu-title').textContent=hp.category==='all'?'挑選喜歡的口味':cats.find(x=>x[0]===hp.category)[1];
   hpId('hp-snow-note').hidden=!['all','snowflake'].includes(hp.category);
   hpId('menu-list').innerHTML=selected.map(p=>{
@@ -231,7 +233,7 @@ function hpRenderMenu(){
     return '<article class="menu-item" id="menu-item-'+p.id+'">'+hpProductMedia(p,'menu')+'<div class="hp-product-title"><h3 class="menu-name">'+hpEsc(hpProductTitle(p))+'</h3><div class="menu-price">$'+p.price+'</div></div>'+hpProductSubline(p)+'<div class="hp-food-note">'+hpFood(p)+'</div><button class="hp-detail-link" onclick="hpProductDetails('+p.id+')">口味介紹・完整成分</button>'+(coffee?'<div class="hp-temperature" role="group" aria-label="'+hpEsc(hpProductTitle(p))+'溫度">'+['冰','熱'].map(t=>'<button aria-pressed="'+(temp===t)+'" onclick="selectCoffeeTemperature('+p.id+',\''+t+'\')" '+(blocked?'disabled':'')+'>'+t+'</button>').join('')+'</div>':'')+action+'</article>';
   }).join('');
 }
-function hpQtyHtml(index,q,name){return '<div class="hp-qty"><button onclick="hpSetQty('+index+','+(q-1)+')" aria-label="減少'+hpEsc(name)+'">−</button><input type="number" min="0" max="999" value="'+q+'" inputmode="numeric" aria-label="'+hpEsc(name)+'數量" oninput="hpSetQty('+index+',this.value,true)" onchange="hpSetQty('+index+',this.value)"><button onclick="hpSetQty('+index+','+(q+1)+')" aria-label="增加'+hpEsc(name)+'">＋</button></div>';}
+function hpQtyHtml(index,q,name){if(window.HelloPannaOrderSelection)return HelloPannaOrderSelection.quantity(index,q,name,999);return '<div class="hp-qty"><button onclick="hpSetQty('+index+','+(q-1)+')" aria-label="減少'+hpEsc(name)+'">−</button><input type="number" min="0" max="999" value="'+q+'" inputmode="numeric" aria-label="'+hpEsc(name)+'數量" oninput="hpSetQty('+index+',this.value,true)" onchange="hpSetQty('+index+',this.value)"><button onclick="hpSetQty('+index+','+(q+1)+')" aria-label="增加'+hpEsc(name)+'">＋</button></div>';}
 function hpCategory(category){hp.category=category;renderMenu();hpId('hp-categories').scrollIntoView({block:'start',behavior:'smooth'});}
 function hpProductDetails(id) {
   const product = menuData.find(item => item.id === id);
@@ -264,7 +266,7 @@ function hpReconcileBoxes(){
   const remaining={};cart.filter(isDessertItem).forEach(i=>remaining[i.id]=(remaining[i.id]||0)+i.quantity);
   const kept=[];let removed=0;
   completedBoxes.forEach(box=>{const need={};box.items.forEach(i=>need[i.id]=(need[i.id]||0)+i.qty);if(Object.keys(need).every(id=>(remaining[id]||0)>=need[id])){Object.keys(need).forEach(id=>remaining[id]-=need[id]);kept.push(box);}else removed++;});
-  completedBoxes=kept.map((b,i)=>({...b,label:String.fromCharCode(65+i)}));
+  completedBoxes=kept.map((box,index)=>({...box,label:window.HelloPannaOrderSelection?.boxLabel(index)||String.fromCharCode(65+index)}));
   const building=[];currentBoxBuilding.forEach(i=>{const qty=Math.min(i.qty,remaining[i.id]||0);if(qty){building.push({...i,qty});remaining[i.id]-=qty;}});currentBoxBuilding=building;
   if(removed)hpToast('已保留其餘裝盒設定；受數量影響的'+removed+'盒可重新安排');
 }
@@ -273,14 +275,24 @@ function hpChanged(){hpEnsureSnowflakePickup();renderMenu();renderCart();hpSaveD
 function hpTotalsHtml(q,delivery=hpMode()){return '<div class="hp-money-row"><span>商品小計</span><span>'+hpMoney(q.raw)+'</span></div>'+(q.snowflakeDiscount?'<div class="hp-money-row discount"><span>雪花酥任選三包450元 × '+q.snowflakeGroups+'組</span><span>−'+q.snowflakeDiscount+'元</span></div>':'')+(q.coffeeDiscount?'<div class="hp-money-row discount"><span>咖啡加購 '+q.coffeeCups+'杯</span><span>−'+q.coffeeDiscount+'元</span></div>':'')+(q.promo?'<div class="hp-money-row discount"><span>'+hpEsc(q.promo.name)+'</span><span>−'+q.promo.amount+'元</span></div>':'')+(q.usedPoints?'<div class="hp-money-row discount"><span>點數折抵</span><span>−'+q.usedPoints+'元</span></div>':'')+(delivery==='宅配'?'<div class="hp-money-row"><span>冷藏運費'+(q.shippingDiscount?'（已折'+q.shippingDiscount+'元）':'')+'</span><span>'+hpMoney(q.shipping)+'</span></div>':'<div class="hp-money-row"><span>'+(delivery==='預約外送'?'預約外送費':'門市自取')+'</span><span>NT$ 0</span></div>')+'<div class="hp-money-row total"><span>應付總額</span><span>'+hpMoney(q.total)+'</span></div>';}
 function hpCartHtml(q){
   if(!cart.length)return '<div class="hp-empty">購物車還空著，先挑一杯喜歡的口味吧。</div>';
-  let content=cart.map((p,i)=>'<div class="hp-cart-line"><img '+productImageAttributes(p.image,'50px')+' alt="'+hpEsc(hpProductTitle(p))+'" width="50" height="50" decoding="async"><div><div class="hp-cart-name">'+hpEsc(hpProductTitle(p))+'</div><div class="hp-cart-extra">每'+(p.id===13?'只':isSnowflakeItem(p)?'包':'杯')+' '+p.price+'元</div>'+hpQtyHtml(i,p.quantity,hpProductTitle(p))+'</div><div class="hp-cart-price">'+hpMoney(p.price*p.quantity)+'</div></div>').join('');
+  let content=window.HelloPannaOrderSelection ? cart.map((product, index) => {
+    const title = hpProductTitle(product);
+    return HelloPannaOrderSelection.cartLine({
+      image: '<img '+productImageAttributes(product.image,'50px')+' alt="'+hpEsc(title)+'" width="50" height="50" decoding="async">',
+      title, unit: product.id === 13 ? '只' : isSnowflakeItem(product) ? '包' : '杯', price:product.price,
+      subtotal:hpMoney(product.price*product.quantity), control:hpQtyHtml(index,product.quantity,title)
+    });
+  }).join('') : cart.map((p,i)=>'<div class="hp-cart-line"><img '+productImageAttributes(p.image,'50px')+' alt="'+hpEsc(hpProductTitle(p))+'" width="50" height="50" decoding="async"><div><div class="hp-cart-name">'+hpEsc(hpProductTitle(p))+'</div><div class="hp-cart-extra">每'+(p.id===13?'只':isSnowflakeItem(p)?'包':'杯')+' '+p.price+'元</div>'+hpQtyHtml(i,p.quantity,hpProductTitle(p))+'</div><div class="hp-cart-price">'+hpMoney(p.price*p.quantity)+'</div></div>').join('');
   content = hpMinimumQuantityNotice() + content;
   if(q.freeBags)content+='<div class="hp-gift-row">贈品｜保冷袋 '+q.freeBags+'只（不計甜點杯數）</div>';
 
   if(hpMode()==='預約外送'&&q.cups<12)content+='<div class="hp-cart-progress">預約外送12杯起，目前還差'+(12-q.cups)+'杯。</div>';
   if(hpMode()==='宅配'&&q.raw<2000){const target=q.raw<1200?1200:2000;content+='<div class="hp-cart-progress">再買 '+hpMoney(target-q.raw)+'，'+(target===1200?'運費可折50元':'即可享宅配免運')+'。<progress max="'+target+'" value="'+q.raw+'"></progress>'+(q.raw===1980&&menuData.find(p=>p.id===21).price===60&&cart.filter(p=>p.price===55&&isDessertItem(p)).reduce((a,p)=>a+p.quantity,0)>=4?'<button class="hp-link-btn" onclick="hpUpgradeDialog()">選4杯升級抹茶烤布丁，剛好達免運</button>':'')+'</div>';}
   if(q.cups&&q.cups%12)content+='<div class="hp-cart-extra" style="margin:12px 0">再挑'+(12-q.cups%12)+'杯甜點，多送一只保冷袋。</div>';
-  content+='<div class="hp-subtle" style="margin:16px 0">'+hpQuantitySummary(q)+(q.cups?'。奶酪與布丁裝盒由好酪安排。':'')+'</div>'+(q.snowflake?'<p class="hp-snow-note">雪花酥常溫保存期限：取貨日起8-10天。外包裝袋顏色隨機搭配不指定。含雪花酥的整筆訂單僅限門市取貨。</p>':'')+hpTotalsHtml(q);
+  if(q.cups>=6&&window.HelloPannaOrderSelection){
+    content+='<div class="hp-cart-progress"><span>'+(completedBoxes.length?'已自訂 '+completedBoxes.length+' 盒':'裝盒方式由好酪安排')+'</span> <button type="button" class="hp-link-btn" onclick="openBoxingModal()">自訂每盒口味</button></div>';
+  }
+  content+='<div class="hp-subtle" style="margin:16px 0">'+hpQuantitySummary(q)+(q.cups?'。未指定杯數由好酪安排裝盒。':'')+'</div>'+(q.snowflake?'<p class="hp-snow-note">雪花酥常溫保存期限：取貨日起8-10天。外包裝袋顏色隨機搭配不指定。含雪花酥的整筆訂單僅限門市取貨。</p>':'')+hpTotalsHtml(q);
   return content;
 }
 function hpRenderCart(){
@@ -647,8 +659,28 @@ async function hpResumeLastOrder(){if(!hp.receipt||paymentResumeInProgress)retur
 async function hpCopyReceipt(){if(!hp.receipt)return;const r=hp.receipt,text='Hello 好酪訂單 #'+r.orderId+'\n'+r.name+' / '+r.phone+'\n'+r.delivery+' '+r.date+'\n'+r.items.map(i=>(i.displayName||i.name)+' × '+i.quantity).join('\n')+'\n應付總額：'+hpMoney(r.total);try{await navigator.clipboard.writeText(text);hpToast('訂單資訊已複製');}catch(e){hpToast('無法複製，可使用訂單編號聯絡好酪');}}
 function hpStartNewOrder(){hp.pendingCatalogItems=[];hp.pendingRestoreDate='';cart=[];completedBoxes=[];currentBoxBuilding=[];usedPoints=0;memberMaxPoints=0;hpClearManualCoupon(false);orderSubmissionInProgress=false;hpId('receipt-view').style.display='none';hpId('shop-view').style.display='block';hpId('hp-mode-wrap').hidden=false;hpId('checkout-bottom-bar').style.display='flex';hpChanged();hpGoToStep(1);}
 function hpShowAtmInfo(info){hpShowDialog('<h2>原訂單ATM轉帳資訊</h2><dl class="hp-review-kv"><dt>銀行代碼</dt><dd>'+hpEsc(info.bankCode)+'</dd><dt>虛擬帳號</dt><dd>'+hpEsc(info.account)+'</dd><dt>繳款期限</dt><dd>'+hpEsc(info.expiresAt)+'</dd></dl><p class="hp-subtle">取號完成尚未付款，請依訂單金額於期限內轉帳。</p><button class="action-btn" style="width:100%" onclick="hpCloseDialog()">我知道了</button>','ATM轉帳帳號');}
+function hpOpenSharedBoxing() {
+  const items = cart.filter(isDessertItem).map(item => ({...item, displayName: hpProductTitle(item)}));
+  if (items.reduce((sum, item) => sum + item.quantity, 0) < HelloGroupPacking.boxSize) {
+    hpToast('每盒需裝滿 6 杯奶酪與烤布丁。');
+    return;
+  }
+  const names = new Map(items.map(item => [item.id, item.name]));
+  const boxes = completedBoxes.map(box => ({note:box.note || '', items:box.items.map(line => ({id:line.id, quantity:line.qty}))}));
+  HelloPannaOrderSelection.openPacking({items, boxes, update(selected) {
+    completedBoxes = selected.map((box, index) => ({label:HelloPannaOrderSelection.boxLabel(index), note:box.note,
+      items:box.items.map(line => ({id:line.id, name:names.get(line.id), qty:line.quantity}))}));
+    currentBoxBuilding = [];
+    hpSaveDraft();
+    hpRenderReview(hpGetQuote());
+  }, onClose:renderCart});
+}
 function hpInit(){
   hpMount();
+  if(window.HelloPannaOrderSelection&&window.HelloGroupPacking){
+    HelloPannaOrderSelection.bindQuantity(document, hpSetQty, true);
+    openBoxingModal=hpOpenSharedBoxing;
+  } else openBoxingModal=hpOriginalOpenBoxing;
   renderMenu=hpRenderMenu;renderCart=hpRenderCart;calculateOrderTotals=hpGetQuote;updateDateSettings=hpUpdateDateSettings;goToStep=hpGoToStep;handleNextClick=hpNext;submitFinalOrder=hpSubmit;checkMemberPoints=hpCheckPoints;applyCoupon=hpApplyCoupon;handleDeliveryMethodChange=()=>hpRequestMode(hpMode());prepareStep2=()=>hpRenderReview(hpGetQuote());prepareStep3=prepareStep2;
   closeBoxingModal=()=>{hpOriginalCloseBoxing();hpSaveDraft();};saveCurrentBox=()=>{hpOriginalSaveBox();hpSaveDraft();};unpackBox=i=>{hpOriginalUnpackBox(i);hpSaveDraft();};autoFillBoxes=()=>{hpOriginalAutoBoxes();hpSaveDraft();};
   updateItemQty=(id,delta,temp='')=>{const i=cart.findIndex(p=>p.id===id&&(!isCoffeeItem(p)||p.temperature===temp));if(i>=0)hpSetQty(i,cart[i].quantity+delta);};changeQty=(i,d)=>hpSetQty(i,cart[i].quantity+d);
