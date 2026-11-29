@@ -2,6 +2,14 @@ var HelloGroupPacking = (function () {
   'use strict';
   const boxSize = 6;
 
+  function boxLabel(index) {
+      let label = '';
+      for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+          label = String.fromCharCode(65 + (n - 1) % 26) + label;
+      }
+      return label;
+  }
+
   function remaining(items, boxes) {
     const counts = new Map(items.map(item => [item.id, item.quantity]));
     for (const box of boxes) {
@@ -16,7 +24,7 @@ var HelloGroupPacking = (function () {
     if (!Array.isArray(boxes)) throw Error('請重新設定自選裝盒');
     const purchased = new Map(items.map(item => [item.id, item.quantity]));
     const cleaned = boxes.map((box, index) => {
-      const label = '第 ' + (index + 1) + ' 盒';
+      const label = boxLabel(index) + ' 盒';
       if (!box || !Array.isArray(box.items) || !box.items.length || box.items.length > boxSize) {
         throw Error(label + '的裝盒內容不完整');
       }
@@ -48,7 +56,7 @@ var HelloGroupPacking = (function () {
     const flavors = entries => entries.map(item => names.get(item.id) + ' × ' + item.quantity).join('、');
     const details = boxes.map((box, index) => {
       const note = oneLine(box.note);
-      return '第 ' + (index + 1) + ' 盒 ' + flavors(box.items) + (note ? '（盒註 ' + note + '）' : '');
+      return boxLabel(index) + '盒：' + flavors(box.items) + (note ? '（盒註 ' + note + '）' : '');
     });
     const loose = [];
     for (const [id, quantity] of remaining(items, boxes)) {

@@ -103,10 +103,10 @@ var HelloPannaOrderSelection = (function () {
             dialog.innerHTML = `<div class="hp-shared-dialog-head"><h2>自訂裝盒</h2><button type="button" class="secondary" data-box-action="close" aria-label="關閉自訂裝盒">×</button></div>
               <p>每盒 ${size} 杯，可混搭奶酪與烤布丁。尚未封裝的杯數由好酪安排。</p>
               <p role="status">已完成 ${chosen.length} 盒，還有 ${loose + cupCount} 杯未封裝。</p>
-              ${chosen.map((box,index) => `<div class="hp-shared-box-complete"><div><strong>第 ${index + 1} 盒</strong><div>${box.items.map(line => escape(names.get(line.id)) + ' × ' + line.quantity).join('、')}</div></div>
-                  <button type="button" class="secondary" data-box-action="remove" data-box-index="${index}" aria-label="拆開第 ${index + 1} 盒">拆開</button>
+              ${chosen.map((box,index) => `<div class="hp-shared-box-complete"><div><strong>${boxLabel(index)} 盒</strong><div>${box.items.map(line => escape(names.get(line.id)) + ' × ' + line.quantity).join('、')}</div></div>
+                  <button type="button" class="secondary" data-box-action="remove" data-box-index="${index}" aria-label="拆開 ${boxLabel(index)} 盒">拆開</button>
                   <label>本盒備註<input type="text" maxlength="100" data-box-note="${index}" value="${escape(box.note)}" placeholder="例如送禮用"></label></div>`).join('')}
-              ${hasFullBox ? `<section class="hp-shared-box-draft"><h3>第 ${chosen.length + 1} 盒 <small>${cupCount}／${size} 杯</small></h3>
+              ${hasFullBox ? `<section class="hp-shared-box-draft"><h3>${boxLabel(chosen.length)} 盒 <small>${cupCount}／${size} 杯</small></h3>
                 <ol class="hp-shared-box-slots" aria-label="本盒六個位置">${Array.from({length: size}, (_, index) => `<li class="${dots[index] ? 'filled' : ''}">${dots[index] ? escape(dots[index].replace('鮮奶酪', '').slice(0, 3)) : '空'}</li>`).join('')}</ol>
                 ${items.map(item => {
                     const left = remaining.get(item.id) || 0;
