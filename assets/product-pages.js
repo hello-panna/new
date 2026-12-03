@@ -8,3 +8,5 @@ document.querySelectorAll('.media').forEach(section=>{
   section.querySelector('[data-gallery-next]').addEventListener('click',()=>move(1));
   gallery.addEventListener('scroll',()=>{output.textContent=(current()+1)+' / '+images.length;},{passive:true});
 });
+
+import('/assets/storefront-theme-20261203.js').catch(() => {});

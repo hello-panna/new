@@ -1,0 +1,172 @@
+html[data-hp-storefront-theme="christmas"] {
+  --hp-holiday-evergreen: #183e33;
+  --hp-holiday-holly: #8b3442;
+  --hp-holiday-gold: #d7b16e;
+  --hp-holiday-ivory: #fbf7ee;
+  --hp-holiday-mistletoe: #eaf0e8;
+  --hp-holiday-paper: #fffdf7;
+  --hp-holiday-ink: #293c33;
+  --hp-holiday-line: #e1d4ba;
+  --hp-ink: var(--hp-holiday-ink);
+  --hp-cream: var(--hp-holiday-ivory);
+  --hp-brand: var(--hp-holiday-evergreen);
+  --hp-muted: #566158;
+  --hp-line: var(--hp-holiday-line);
+  --hp-sage: #42634f;
+  --c-primary: var(--hp-holiday-evergreen);
+  --c-text: var(--hp-holiday-ink);
+  --c-accent: #42634f;
+  --bg: var(--hp-holiday-ivory);
+  --paper: var(--hp-holiday-paper);
+  --ink: var(--hp-holiday-ink);
+  --muted: #566158;
+  --brand: var(--hp-holiday-evergreen);
+  --brown: var(--hp-holiday-evergreen);
+  --line: var(--hp-holiday-line);
+  --soft: var(--hp-holiday-mistletoe);
+}
+
+html[data-hp-storefront-theme="christmas"] body {
+  background-color: var(--hp-holiday-ivory);
+  color: var(--hp-holiday-ink);
+}
+
+html[data-hp-storefront-theme="christmas"] :is(body > header, #app-container > header) {
+  color: var(--hp-holiday-evergreen);
+  background-color: var(--hp-holiday-paper);
+  border-bottom-color: var(--hp-holiday-gold);
+  box-shadow: inset 0 -3px var(--hp-holiday-holly);
+}
+
+html[data-hp-storefront-theme="christmas"] :is(.hero, .gift-hero, .text-page) {
+  background-color: var(--hp-holiday-paper);
+  background-image: radial-gradient(ellipse at top right, #e7efe5 0%, transparent 62%);
+  border-color: var(--hp-holiday-line);
+}
+
+html[data-hp-storefront-theme="christmas"] :is(.hero, .gift-hero, .text-page, main > .product) h1 {
+  color: var(--hp-holiday-evergreen);
+}
+
+html[data-hp-storefront-theme="christmas"] :is(.eyebrow, .hp-eyebrow, .hp-badge, .price) {
+  color: var(--hp-holiday-holly);
+}
+
+html[data-hp-storefront-theme="christmas"] .hp-badge {
+  background-color: var(--hp-holiday-paper);
+  border-color: var(--hp-holiday-gold);
+}
+
+html[data-hp-storefront-theme="christmas"] :is(.button.primary, a.button:not(.secondary), #btn-next:not(:disabled)) {
+  background-color: var(--hp-holiday-evergreen);
+  border-color: var(--hp-holiday-evergreen);
+  color: #fffdf7;
+}
+
+html[data-hp-storefront-theme="christmas"] :is(.primary, .add-btn, .hp-bundle button):not(:disabled):hover {
+  border-color: var(--hp-holiday-evergreen);
+}
+
+html[data-hp-storefront-theme="christmas"] .hp-bundle {
+  background-color: #f5ecda;
+  border-color: var(--hp-holiday-line);
+}
+
+html[data-hp-storefront-theme="christmas"] .hp-bundle:nth-child(2) {
+  background-color: var(--hp-holiday-mistletoe);
+  border-color: #c9d8c8;
+}
+
+html[data-hp-storefront-theme="christmas"] .hp-bundle:nth-child(3) {
+  background-color: #f6e9e8;
+  border-color: #e9d3d1;
+}
+
+html[data-hp-storefront-theme="christmas"] .hp-category-nav button[aria-selected="true"] {
+  color: #fffdf7;
+  background-color: var(--hp-holiday-holly);
+  border-color: var(--hp-holiday-holly);
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-height: 220px;
+  margin: 6px 0 22px;
+  padding: 32px 41% 28px 40px;
+  overflow: hidden;
+  color: var(--hp-holiday-paper);
+  background: linear-gradient(120deg, #102f26, #234a3b 67%, #345342);
+  border: 1px solid var(--hp-holiday-gold);
+  border-radius: 23px;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero::before {
+  position: absolute;
+  inset: 0 0 0 55%;
+  z-index: -2;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(90deg, #1a3c30, #173e3340 30%, transparent 56%),
+    url('./gifts-20261123/gift-hero-560.webp') 52% 71% / cover;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero::after {
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+  border: 1px solid #e4c48780;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 8% 13%, #f2dca4 0 2px, transparent 3px),
+    radial-gradient(circle at 47% 23%, #f2dca4b0 0 1px, transparent 3px),
+    radial-gradient(circle at 52% 74%, #f2dca4c0 0 2px, transparent 3px),
+    radial-gradient(circle at 87% 12%, #ffefcb 0 2px, transparent 4px),
+    radial-gradient(circle at 91% 18%, #f0cb8880 0 1px, transparent 3px);
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero h1 {
+  color: #fff9ed;
+  font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero .hp-eyebrow {
+  color: #f1d597;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero .hp-eyebrow::before {
+  content: '✦';
+  margin-inline-end: .55em;
+  color: #f6d797;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero :is(p, .hp-hero-note) {
+  color: #fff5e6;
+}
+
+html[data-hp-storefront-theme="christmas"] #hp-home-hero .hp-hero-note {
+  max-width: none;
+  margin-top: 16px;
+  padding-left: 12px;
+  border-left-color: var(--hp-holiday-gold);
+}
+
+@media (max-width: 600px) {
+  html[data-hp-storefront-theme="christmas"] #hp-home-hero {
+    min-height: 156px;
+    margin: 4px 0 16px;
+    padding: 22px 22% 22px 20px;
+    border-radius: 19px;
+  }
+  html[data-hp-storefront-theme="christmas"] #hp-home-hero::before {
+    inset-inline-start: 52%;
+    background-image: linear-gradient(90deg, #1a3c30, #14352acd 50%, #14352a5c),
+      url('./gifts-20261123/gift-hero-560.webp');
+  }
+  html[data-hp-storefront-theme="christmas"] #hp-home-hero h1 {
+    font-size: clamp(1.35rem, 5.4vw, 1.75rem);
+  }
+}
