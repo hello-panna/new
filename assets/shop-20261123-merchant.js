@@ -15,7 +15,14 @@ const hpName=item=>String(item.name||'').replace('鮮奶酪','');
 const hpMode=()=>document.querySelector('input[name="deliveryMethod"]:checked')?.value||'自取';
 function hpEl(tag,cls,content){const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.innerHTML=content;return n;}
 function hpToast(message){const el=hpId('hp-toast');el.textContent=message;el.hidden=false;clearTimeout(hp.toastTimer);hp.toastTimer=setTimeout(()=>el.hidden=true,3200);}
-function hpShowDialog(content,label){const d=hpId('hp-dialog');hp.lastFocus=document.activeElement;d.innerHTML='<div class="hp-dialog-content">'+content+'</div>';d.setAttribute('aria-label',label||'選購設定');d.showModal();}
+function hpShowDialog(content, label, {productDetails = false} = {}) {
+  const dialog = hpId('hp-dialog');
+  hp.lastFocus = document.activeElement;
+  dialog.classList.toggle('hp-product-dialog', productDetails);
+  dialog.innerHTML = '<div class="hp-dialog-content">' + content + '</div>';
+  dialog.setAttribute('aria-label', label || '選購設定');
+  dialog.showModal();
+}
 function hpCloseDialog(){hpId('hp-dialog').close();hp.lastFocus?.focus();}
 function hpProductTitle(item) {
   const title = webProductSettings[item.id]?.title;
@@ -241,15 +248,17 @@ function hpProductDetails(id) {
   const title = hpProductTitle(product);
   const ingredients = webProductSettings[id]?.ingredients ?? product.ingredients;
   const description = hpProductDescription(product);
-  hpShowDialog('<button class="hp-dialog-close" onclick="hpCloseDialog()" aria-label="關閉">×</button>' +
-    hpProductMedia(product,'detail') + '<h2 style="margin-top:18px">' + hpEsc(title) + '　' +
-    hpMoney(product.price) + '</h2>' + hpProductSubline(product) +
+  hpShowDialog('<div class="hp-product-dialog-header"><h2>' + hpEsc(title) +
+    ' <span class="hp-detail-price">' + hpMoney(product.price) + '</span></h2>' +
+    '<button type="button" class="hp-dialog-close" onclick="hpCloseDialog()" aria-label="關閉商品介紹" autofocus>×</button></div>' +
+    '<div class="hp-product-dialog-body">' + hpProductMedia(product,'detail') + hpProductSubline(product) +
     '<div class="hp-small-tag" style="display:inline-block">' + hpFood(product) + '</div>' +
     (description ? '<p>' + description + '</p>' : '') +
     (ingredients ? '<p class="hp-subtle"><strong>' + (id === 13 ? '材質' : '成分') + '：</strong>' +
       hpEsc(ingredients).replace(/\n/g,'<br>') + '</p>' : '') +
     (id === 9 ? '<p class="hp-error">含蘭姆酒，未滿18歲請勿購買。</p>' : '') +
-    '<button class="action-btn" style="width:100%" onclick="hpCloseDialog()">返回挑選口味</button>', title);
+    '<button type="button" class="action-btn" style="width:100%" onclick="hpCloseDialog()">返回挑選口味</button></div>',
+    title, {productDetails: true});
 }
 function hpAddProduct(id){
   const p = menuData.find(item => item.id === id);

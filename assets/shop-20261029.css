@@ -15,3 +15,70 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang TC","Micro
 
 /* 雪花酥雙圖：使用原生橫向捲動，保留手機垂直捲頁。 */
 .hp-snow-note{padding:14px 16px;border:1px solid #e9d5b9;border-radius:13px;background:#fbf4e9;color:#684c37;font-size:13px;line-height:1.7;margin:12px 0 18px}.hp-snow-note p{margin:5px 0}.hp-snow-note[hidden]{display:none}.hp-product-gallery{width:100%;min-width:0;margin-bottom:12px}.hp-swipe-gallery{display:flex;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:12px;background:#f5efe5}.hp-swipe-gallery::-webkit-scrollbar{display:none}.hp-gallery-slide{flex:0 0 100%;width:100%;min-width:0;padding:0;border:0;background:transparent;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:block}.hp-gallery-slide img,.hp-dialog .hp-gallery-slide img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:1;object-fit:cover;border-radius:0;margin:0;user-select:none}.hp-gallery-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;color:var(--hp-muted);font-size:12px}.hp-gallery-controls button{width:36px;min-height:36px;background:#fff;border:1px solid var(--hp-line);border-radius:50%;font-size:23px;color:var(--hp-brand)}.hp-gallery-hint{display:block;text-align:center;font-size:11px;color:var(--hp-muted);margin-top:3px}.hp-mode-unavailable{opacity:.5;cursor:not-allowed}.hp-dialog .hp-product-gallery{margin-top:15px}
+
+/* 商品介紹的標題與關閉按鈕保留在捲動區上方。 */
+.hp-dialog.hp-product-dialog {
+  inset: 0;
+  margin: auto;
+  width: min(460px, calc(100% - 24px));
+  overflow: hidden;
+}
+.hp-product-dialog .hp-dialog-content {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 0;
+}
+.hp-product-dialog-header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 16px;
+  border-bottom: 1px solid var(--hp-line);
+}
+.hp-product-dialog-header h2 {
+  margin: 0;
+  font-size: clamp(17px, 4.5vw, 21px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hp-detail-price {
+  display: inline-block;
+  margin-inline-start: .4em;
+  color: var(--hp-brand);
+  white-space: nowrap;
+}
+.hp-product-dialog-header .hp-dialog-close {
+  position: static;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: var(--hp-ink);
+  background: var(--hp-cream);
+  line-height: 1;
+}
+.hp-product-dialog-body {
+  min-height: 0;
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.hp-product-dialog .hp-product-dialog-body img {
+  width: 100%;
+  height: auto;
+  max-height: min(420px, 42vh);
+  max-height: min(420px, 42dvh);
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.hp-product-dialog-body > img {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--hp-cream);
+}
+.hp-product-dialog .hp-product-gallery { margin-top: 0; }
+.hp-product-dialog .hp-swipe-gallery { align-items: center; }
