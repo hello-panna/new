@@ -802,6 +802,44 @@ html.hp-pending #checkout-bottom-bar { display:none; }
 </style>
 <noscript><style>html.hp-pending #step-1 > :not(#hp-home-hero){display:revert}.hp-mode-placeholder{display:none}</style></noscript><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-52WFLDZL"></script><script defer src="/assets/merchant-tracking-20261123.js?v=2"></script>
 <script defer src="/assets/storefront-theme-20261203.js"></script>
+<style>
+  .hp-gift-section-heading { display: contents; }
+  .hp-christmas-packaging { display: none; }
+  html[data-hp-storefront-theme="christmas"] .hp-gift-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  html[data-hp-storefront-theme="christmas"] .hp-gift-section-heading > h2 { margin: 0; }
+  html[data-hp-storefront-theme="christmas"] .hp-christmas-packaging {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 9px;
+    padding: 4px 10px 4px 4px;
+    color: #183e33;
+    background: #fffaf0;
+    border: 1px solid #d7b16e;
+    border-radius: 11px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .hp-christmas-packaging img {
+    display: block;
+    width: 48px;
+    height: auto;
+    border-radius: 7px;
+  }
+  .hp-christmas-packaging strong { display: block; color: #8b3442; }
+  .hp-christmas-packaging:hover .hp-packaging-view { text-decoration: underline; }
+  .hp-christmas-packaging:focus-visible { outline: 2px solid #183e33; outline-offset: 3px; }
+  @media (max-width: 540px) {
+    .hp-christmas-packaging img { width: 42px; }
+  }
+</style>
 </head>
 <body>
 
@@ -3589,6 +3627,24 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             <button onclick="closeBoxingModal()" class="action-btn" style="width: 100%; margin-top: 20px;">確認並返回</button>
         </div>
     </div>
+<template id="hp-christmas-packaging">
+  <a class="hp-christmas-packaging" href="/assets/gifts-20261123/christmas-packaging-20261203.webp"
+     target="_blank" rel="noopener" aria-label="查看聖誕節限定裝盒外觀（另開分頁）">
+    <img src="/assets/gifts-20261123/christmas-packaging-20261203-thumb.webp"
+         alt="" width="143" height="192" loading="lazy" decoding="async">
+    <span><strong>聖誕節限定</strong><span class="hp-packaging-view">裝盒外觀 <span aria-hidden="true">↗</span></span></span>
+  </a>
+</template>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const heading = document.getElementById('hp-bundles')?.previousElementSibling;
+  if (heading?.tagName !== 'H2') return;
+  const row = document.createElement('div');
+  row.className = 'hp-gift-section-heading';
+  heading.before(row);
+  row.append(heading, document.getElementById('hp-christmas-packaging').content.cloneNode(true));
+}, {once: true});
+</script>
 <script defer src="assets/pricing-20261029.js?v=20261112-minimum-order-v1"></script>
 <script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1"></script>
 <link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261129-group-v2"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
