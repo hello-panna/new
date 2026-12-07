@@ -230,6 +230,7 @@ def page(title, description, path, body, structured=None):
 
 def product_page(product, updated):
     p = product
+    preorder_note = '商品可預訂製作。'
     image_tags = ''.join(f'<img {display_image(image, "(max-width:800px) calc(100vw - 36px), 552px")} alt="{escape(p["name"], quote=True)}商品照片{i+1}" width="800" height="1067" decoding="async" {"loading=lazy" if i else "fetchpriority=high"}>' for i, image in enumerate(p['images']))
     if p['category'] == 'gift':
         cta = '/#hp-bundles'
@@ -237,15 +238,19 @@ def product_page(product, updated):
     else:
         cta = '/#menu-item-' + str(p['id'])
         unit = '包' if p['category'] == 'snowflake' else '杯'
-        price_note = (f'每筆{p["quantity"]}{unit}起訂；每{unit}NT$ {p["unitPrice"]:,}，本頁價格為{p["quantity"]}{unit}合計。'
-                      if p['quantity'] > 1 else f'每{unit}售價。')
+        if p['quantity'] > 1:
+            price_note = (f'{preorder_note}每筆 {p["quantity"]} {unit}起訂。'
+                          f'每{unit} NT$ {p["unitPrice"]:,}，本頁價格為 {p["quantity"]} {unit}合計。')
+            preorder_note = ''
+        else:
+            price_note = f'每{unit}售價。'
     indicators = f'<div class="gallery-controls"><button type="button" data-gallery-prev aria-label="上一張照片">上一張</button><output aria-live="polite">1 / {len(p["images"])}</output><button type="button" data-gallery-next aria-label="下一張照片">下一張</button></div>' if len(p['images']) > 1 else ''
     lead = '取貨日期依各商品備貨天數、店休日與官網開放日期安排；可選日期於購物車確認。'
     body = f'''<p class="breadcrumb"><a href="/products/">商品詳情</a> / {escape(p['name'])}</p>
 <article class="product"><section class="media" aria-label="{escape(p['name'], quote=True)}商品照片"><div class="gallery">{image_tags}</div>{indicators}</section>
 <section class="details"><p class="eyebrow">{escape(CATEGORIES.get(p['category'], '六入禮盒'))}</p><h1>{escape(p['title'])}</h1><p class="price">NT$ {p['price']:,}</p><p>{escape(price_note)}</p>
 <p class="subtitle">{escape(p['subtitle'])}</p><p>{escape(p['description'])}</p><dl><dt>內容與規格</dt><dd>{escape(contents_note(p))}</dd><dt>成分</dt><dd>{escape(p['ingredients'])}</dd><dt>取貨與保存</dt><dd>{escape(shipping_note(p))}</dd><dt>備貨與日期</dt><dd>{escape(lead)}</dd></dl>
-<a class="button primary" href="{cta}">前往選購{escape(p['name'])}</a><p class="fine">商品可預訂製作。運費、優惠及可取貨日期於購物車確認。</p><p><a href="/delivery.html">配送費用與門檻</a> · <a href="/returns.html">退換貨與退款政策</a> · <a href="/contact.html">聯絡好酪</a></p></section></article>'''
+<a class="button primary" href="{cta}">前往選購{escape(p['name'])}</a><p class="fine">{preorder_note}運費、優惠及可取貨日期於購物車確認。</p><p><a href="/delivery.html">配送費用與門檻</a> · <a href="/returns.html">退換貨與退款政策</a> · <a href="/contact.html">聯絡好酪</a></p></section></article>'''
     offer = {'@type': 'Offer', 'url': url(p), 'price': str(p['price']), 'priceCurrency': 'TWD',
              'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition',
              'seller': {'@type': 'Organization', 'name': CONFIG['brand']}}
