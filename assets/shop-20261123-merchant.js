@@ -663,7 +663,23 @@ function hpShowResult(receipt,state,order){
   if(!paid&&!canceled&&receipt.total>0){if(manual)actions.innerHTML='<a class="action-btn" style="text-align:center;text-decoration:none" href="'+LINE_PAY_LINK+'" target="_blank" rel="noopener">開啟LINE Pay・付款 '+receipt.total+'元</a><a class="action-btn secondary" href="https://lin.ee/UHEkfgW" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">付款後聯絡核款</a>';else actions.innerHTML='<button class="action-btn" onclick="hpResumeLastOrder()">'+(receipt.payment==='ATM'?'接續取得轉帳帳號':'繼續原訂單付款')+'</button>';}
   window.scrollTo({top:0,behavior:'instant'});
 }
-async function hpRefreshPayment(){if(!hp.receipt)return;const btn=hpId('hp-check-payment');if(btn){btn.disabled=true;btn.textContent='正在查詢付款狀態…';}try{const data=await sendOrderServiceRequest({action:'queryOrder',name:hp.receipt.name,phone:hp.receipt.phone});const order=data.orders?.find(o=>String(o.orderId)===hp.receipt.orderId);if(!data.success||!order)throw new Error('目前查不到這筆訂單，請使用查詢訂單或聯絡好酪');hpShowResult(hp.receipt,order.paymentState||(/已確認付款|已出貨|已完成/.test(order.status)?'paid':'pending'),order);hpToast('最新狀態：'+order.status);}catch(e){hpId('hp-result-status-note').textContent=e.message;}finally{const b=hpId('hp-check-payment');if(b){b.disabled=false;b.textContent='重新確認付款狀態';}}}
+async function hpRefreshPayment() {
+  const receipt = hp.receipt;
+  if (!receipt) return;
+  openOrderQuery();
+  hpId('query-name').value = receipt.name;
+  hpId('query-phone').value = receipt.phone;
+  const querySequence = orderQuerySequence + 1;
+  await executeOrderQuery();
+  if (querySequence !== orderQuerySequence || hp.receipt !== receipt) return;
+
+  const order = queriedOnlineOrders.find(item => String(item.orderId) === receipt.orderId);
+  if (!order) return;
+  closeOrderQuery();
+  const state = order.paymentState || (/已確認付款|已出貨/.test(order.paymentStatus || order.status) ? 'paid' : 'pending');
+  hpShowResult(receipt, state, order);
+  hpToast('最新付款狀態：' + (order.paymentStatus || order.status));
+}
 async function hpResumeLastOrder(){if(!hp.receipt||paymentResumeInProgress)return;const r=hp.receipt;paymentResumeInProgress=true;hpId('loading-overlay').style.display='flex';hpId('loading-text').textContent='正在取得原訂單付款資料…';try{const data=await sendOrderServiceRequest({action:'resumeEcpayPayment',name:r.name,phone:r.phone,orderId:r.orderId});if(!data.success){if(data.code==='ALREADY_PAID'){await hpRefreshPayment();return;}throw new Error(data.msg||'這筆訂單目前無法接續付款，請重新確認狀態');}if(data.atmInfo){hpShowAtmInfo(data.atmInfo);return;}prepareEcpayPostForm(data.ecpayParams,r.orderId,r.total,data.paymentMethod);if(hp.preview&&window.__HP_TEST_API){hpToast('測試：接續原訂單付款，未建立新單');return;}submitPreparedEcpayPayment();}catch(e){hpId('hp-result-status-note').textContent=e.message;}finally{paymentResumeInProgress=false;hpId('loading-overlay').style.display='none';}}
 async function hpCopyReceipt(){if(!hp.receipt)return;const r=hp.receipt,text='Hello 好酪訂單 #'+r.orderId+'\n'+r.name+' / '+r.phone+'\n'+r.delivery+' '+r.date+'\n'+r.items.map(i=>(i.displayName||i.name)+' × '+i.quantity).join('\n')+'\n應付總額：'+hpMoney(r.total);try{await navigator.clipboard.writeText(text);hpToast('訂單資訊已複製');}catch(e){hpToast('無法複製，可使用訂單編號聯絡好酪');}}
 function hpStartNewOrder(){hp.pendingCatalogItems=[];hp.pendingRestoreDate='';cart=[];completedBoxes=[];currentBoxBuilding=[];usedPoints=0;memberMaxPoints=0;hpClearManualCoupon(false);orderSubmissionInProgress=false;hpId('receipt-view').style.display='none';hpId('shop-view').style.display='block';hpId('hp-mode-wrap').hidden=false;hpId('checkout-bottom-bar').style.display='flex';hpChanged();hpGoToStep(1);}

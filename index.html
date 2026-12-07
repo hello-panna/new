@@ -455,7 +455,7 @@
 </script>
 
     <!-- 首屏使用裝置字型，不必等待下載中文字型。 -->
-    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261203-product-dialog-v1">
+    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261207-order-query-v1">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18531924540"></script>
     <script>
@@ -3379,7 +3379,9 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         }
 
         async function hpGetOrderQueryVerification(querySequence) {
-            const config = await (hpOrderQuerySecurityRequest || sendOrderServiceRequest({action:'getOrderQuerySecurity'}));
+            const request = hpOrderQuerySecurityRequest;
+            hpOrderQuerySecurityRequest = null;
+            const config = await (request || sendOrderServiceRequest({action:'getOrderQuerySecurity'}));
             if (querySequence !== orderQuerySequence) throw new Error('查詢已取消');
             if (!config || config.success !== true) throw new Error('安全檢查暫時無法完成，請稍後再試。');
             if (config.enabled !== true) return '';
@@ -3647,5 +3649,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="assets/pricing-20261029.js?v=20261112-minimum-order-v1"></script>
 <script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1"></script>
-<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261203-product-dialog-v1"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
+<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261207-order-query-v1"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
 </html>
