@@ -455,7 +455,7 @@
 </script>
 
     <!-- 首屏使用裝置字型，不必等待下載中文字型。 -->
-    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261207-order-query-v1">
+    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261208-shipping-box6">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18531924540"></script>
     <script>
@@ -869,7 +869,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             <div class="hp-mode-heading"><span>這次想怎麼取貨？</span><a href="delivery.html" target="_blank" rel="noopener">查看配送說明 ↗</a></div>
             <div class="delivery-method-group hp-mode-placeholder" aria-hidden="true">
                 <div class="radio-label"><span class="hp-mode-placeholder-dot hp-selected"></span><span><span class="hp-mode-name">門市自取</span><span class="hp-mode-sub">依商品起訂量</span></span></div>
-                <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">冷藏宅配</span><span class="hp-mode-sub">杯數自由選擇</span></span></div>
+                <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">冷藏宅配</span><span class="hp-mode-sub">每盒 6 杯</span></span></div>
                 <div class="radio-label"><span class="hp-mode-placeholder-dot"></span><span><span class="hp-mode-name">預約外送</span><span class="hp-mode-sub">彰化指定區・12杯起</span></span></div>
             </div>
         </section>
@@ -1204,7 +1204,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
     <div>• 13–48 杯：$170</div>
     <div>• 49 杯以上：$210</div>
     <div>折扣前商品合計滿 $1,200，運費折 $50。</div>
-    <div style="font-size:0.85rem; color:#D84315; margin-top:8px;">* 宅配杯數自由選擇，店家會依數量妥善包裝。</div>
+    <div style="font-size:0.85rem; color:#D84315; margin-top:8px;">宅配每盒 6 杯，奶酪與烤布丁合計須為 6、12、18 杯等 6 的倍數。</div>
 </div>
 
                     <div id="scheduled-delivery-info-box" class="info-box" style="display:none;">
@@ -1303,7 +1303,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
                 <section class="seo-content-card" id="ordering-faq" aria-labelledby="ordering-faq-heading">
                     <h2 id="ordering-faq-heading">奶酪、布丁與禮盒訂購常見問題</h2>
                     <details><summary>六入禮盒可以混搭口味嗎？</summary><p>可以，奶酪與烤布丁可混搭裝盒，每盒六杯。咖啡與保冷袋不列入裝盒杯數。各口味單價可在<a href="menu.html#gift-box">菜單與禮盒說明</a>查看，實付金額以結帳明細為準。</p></details>
-                    <details><summary>奶酪與烤布丁可以冷藏宅配嗎？</summary><p>可以。冷藏宅配由新竹物流配送，杯數自由選擇。1–12杯運費130元，13–48杯170元，49杯以上210元；折扣前商品合計滿1,200元運費折50元、滿2,000元免運。咖啡不提供宅配。<a href="delivery.html">查看配送與訂購說明</a>。</p></details>
+                    <details><summary>奶酪與烤布丁可以冷藏宅配嗎？</summary><p>可以。冷藏宅配由新竹物流配送，奶酪與烤布丁可以混搭，每盒 6 杯，請以 6 杯的倍數訂購。1–12杯運費130元，13–48杯170元，49杯以上210元；折扣前商品合計滿1,200元運費折50元、滿2,000元免運。咖啡不提供宅配。<a href="delivery.html">查看配送與訂購說明</a>。</p></details>
                     <details><summary>彰化市預約外送有最低杯數嗎？</summary><p>奶酪與烤布丁合計需滿12杯，限官網可選的彰化市里別。外送時段為週二至週五09:30–11:30，週六不提供；實際時間由店家確認。</p></details>
                     <details><summary>優惠碼與收據優惠券如何使用？</summary><p>符合首購資格且訂購原味、巧克力、伯爵各至少2杯，本單可折20元一次。門市收據及預購門市取貨核銷時發放的優惠券，官網與門市皆可使用。新券為8碼數字、有效14天，每滿6杯奶酪或布丁折20元，每單限一張。官網須自行輸入券號或活動折扣碼並按兌換，VIP95也須自行輸入才會套用；共用券不併用其他折扣、咖啡加購優惠或點數折抵。</p></details><details><summary>鮮奶酪是素食嗎？</summary><p>好酪鮮奶酪使用吉利丁，為葷食。烤布丁含雞蛋與乳製品；各品項成份可在菜單查看，有飲食需求請先洽官方LINE。</p></details>
                     <details><summary>可以選擇取貨日期嗎？</summary><p>門市自取與預約外送請依結帳頁當下開放的日期、時段選擇。冷藏宅配可選出貨日，到貨依物流安排；若需指定到貨日請先洽<a href="https://lin.ee/UHEkfgW">官方LINE</a>。</p></details>
@@ -2245,7 +2245,8 @@ html.hp-pending #checkout-bottom-bar { display:none; }
                 const city = document.getElementById('cust-city').value;
                 const detailAddr = document.getElementById('cust-addr-detail').value.trim();
                 if (!city || !detailAddr) { alert("冷藏宅配訂單請填寫完整的配送地址資訊"); return; }
-                if (currentTotalCups < 1) { alert(`為了長途低溫運送防震，宅配請至少選購 1 杯奶酪或烤布丁。\n目前購物車內共有：${currentTotalCups} 杯`); return; }
+                const shippingIssue = hpShippingBoxIssue(currentTotalCups);
+                if (shippingIssue) { alert(shippingIssue); return; }
             }
             if (delivery === '預約外送') {
                 const scheduledVillage = document.getElementById('scheduled-delivery-village').value;
@@ -2504,8 +2505,20 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         let completedBoxes = []; // 存放已包裝的盒子: [{ label: 'A', items: [{id, name, qty}] }]
         let currentBoxBuilding = []; // 目前這盒正在挑選的商品
 
+        function hpShippingBoxIssue(cups) {
+            if (!Number.isSafeInteger(cups) || cups < 0) return '請確認奶酪與烤布丁的杯數。';
+            if (cups >= 6 && cups % 6 === 0) return '';
+            const missing = 6 - (cups % 6);
+            return '宅配每盒 6 杯。奶酪與烤布丁目前共 ' + cups + ' 杯，再選 ' + missing + ' 杯即可裝盒結帳。';
+        }
+
         // 開啟裝盒介面
         function openBoxingModal() {
+            if (getSelectedDeliveryMode() === '宅配') {
+                const cups = cart.filter(isDessertItem).reduce((total, item) => total + item.quantity, 0);
+                const shippingIssue = hpShippingBoxIssue(cups);
+                if (shippingIssue) { alert(shippingIssue); return; }
+            }
             document.getElementById('boxing-modal-overlay').style.display = 'flex';
             renderBoxingUI();
         }
@@ -2951,7 +2964,8 @@ html.hp-pending #checkout-bottom-bar { display:none; }
                 const cityCheck = document.getElementById('cust-city').value;
                 const addrCheck = document.getElementById('cust-addr-detail').value.trim();
                 if (!cityCheck || !addrCheck) { alert("冷藏宅配訂單請填寫完整地址資訊"); goToStep(1); return; }
-                if (currentTotalCups < 1) { alert(`宅配請至少選購 1 杯奶酪或烤布丁。\n目前共有 ${currentTotalCups} 杯`); goToStep(1); return; }
+                const shippingIssue = hpShippingBoxIssue(currentTotalCups);
+                if (shippingIssue) { alert(shippingIssue); goToStep(1); return; }
             }
             if (delivery === '預約外送') {
                 const scheduledVillageCheck = document.getElementById('scheduled-delivery-village').value;
@@ -3649,5 +3663,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="assets/pricing-20261029.js?v=20261112-minimum-order-v1"></script>
 <script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1"></script>
-<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261207-order-query-v1"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
+<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261208-shipping-box6"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
 </html>
