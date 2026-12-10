@@ -1,6 +1,6 @@
 {
-  "contentHash": "79ceddfc44c40a50710f8d08a9ef9f297994c46f90c4e3bcc305f013ca7571a2",
-  "updatedAt": "2026-11-23T10:16:14+00:00",
+  "contentHash": "9c7d72d6b3fbc842d413981ad49eeb743a57af719bbcf17696b3b30d21ef8475",
+  "updatedAt": "2026-12-10T15:20:13+00:00",
   "products": [
     {
       "id": 1,
@@ -423,6 +423,111 @@
       "description": "淨重135g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "OREO餅乾、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "135g ± 5% /包",
+      "shipping": false
+    },
+    {
+      "id": 27,
+      "sku": "HP-27",
+      "slug": "27",
+      "name": "香草戚風蛋糕",
+      "title": "香草戚風蛋糕",
+      "category": "cake",
+      "unitPrice": 35,
+      "quantity": 1,
+      "price": 35,
+      "images": [
+        "assets/chiffon/vanilla-front.jpg",
+        "assets/chiffon/vanilla-angle.jpg"
+      ],
+      "leadDays": 2,
+      "subtitle": "",
+      "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
+      "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、香草籽醬",
+      "netWeight": "",
+      "shipping": false
+    },
+    {
+      "id": 28,
+      "sku": "HP-28",
+      "slug": "28",
+      "name": "巧克力戚風蛋糕",
+      "title": "巧克力戚風蛋糕",
+      "category": "cake",
+      "unitPrice": 35,
+      "quantity": 1,
+      "price": 35,
+      "images": [
+        "assets/chiffon/chocolate-front.jpg",
+        "assets/chiffon/chocolate-angle.jpg"
+      ],
+      "leadDays": 2,
+      "subtitle": "",
+      "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
+      "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、法芙娜可可粉",
+      "netWeight": "",
+      "shipping": false
+    },
+    {
+      "id": 29,
+      "sku": "HP-29",
+      "slug": "29",
+      "name": "抹茶戚風蛋糕",
+      "title": "抹茶戚風蛋糕",
+      "category": "cake",
+      "unitPrice": 35,
+      "quantity": 1,
+      "price": 35,
+      "images": [
+        "assets/chiffon/matcha-front.jpg",
+        "assets/chiffon/matcha-angle.jpg"
+      ],
+      "leadDays": 2,
+      "subtitle": "",
+      "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
+      "ingredients": "",
+      "netWeight": "",
+      "shipping": false
+    },
+    {
+      "id": 30,
+      "sku": "HP-30",
+      "slug": "30",
+      "name": "芝麻戚風蛋糕",
+      "title": "芝麻戚風蛋糕",
+      "category": "cake",
+      "unitPrice": 35,
+      "quantity": 1,
+      "price": 35,
+      "images": [
+        "assets/chiffon/sesame-front.jpg",
+        "assets/chiffon/sesame-angle.jpg"
+      ],
+      "leadDays": 2,
+      "subtitle": "",
+      "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
+      "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、台灣薌園芝麻粉",
+      "netWeight": "",
+      "shipping": false
+    },
+    {
+      "id": 31,
+      "sku": "HP-31",
+      "slug": "31",
+      "name": "紅烏龍戚風蛋糕",
+      "title": "紅烏龍戚風蛋糕",
+      "category": "cake",
+      "unitPrice": 35,
+      "quantity": 1,
+      "price": 35,
+      "images": [
+        "assets/chiffon/red-oolong-front.jpg",
+        "assets/chiffon/red-oolong-angle.jpg"
+      ],
+      "leadDays": 2,
+      "subtitle": "",
+      "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
+      "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、紅烏龍茶粉",
+      "netWeight": "",
       "shipping": false
     },
     {
