@@ -45,6 +45,18 @@ class MerchantPublicationTests(unittest.TestCase):
                 if product['quantity'] > 1 and product['category'] in ('panna', 'pudding'):
                     self.assertIn(str(product['quantity']) + '杯組', product['title'])
 
+    def test_chiffon_page_explains_slice_price_and_cross_flavor_orders(self):
+        cake = dict(json.loads((ROOT / 'assets/merchant-catalog.json').read_text())['products'][0])
+        cake.update(category='cake', name='香草戚風蛋糕', title='香草戚風蛋糕',
+                    id=27, slug='27', sku='HP-27', price=35, unitPrice=35, quantity=1,
+                    images=['assets/chiffon/vanilla-front.jpg', 'assets/chiffon/vanilla-angle.jpg'],
+                    ingredients='新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、香草籽醬', leadDays=2)
+        html = sync.product_page(cake, '2026-12-10')
+        for term in ('每片', '3 片 100 元', '每 6 片', '冷藏保存 3 天', '第 2 天', '香草籽醬'):
+            self.assertIn(term, html)
+        for image in cake['images']:
+            self.assertIn(image, html)
+
     def test_outlier_prices_use_a_non_underestimated_shipping_override(self):
         product = dict(json.loads((ROOT / 'assets/merchant-catalog.json').read_text())['products'][0])
         product.update(unitPrice=25, quantity=1, price=25)
