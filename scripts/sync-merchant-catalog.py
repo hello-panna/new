@@ -25,7 +25,7 @@ DEFAULTS = {p['id']: p for p in json.loads((ROOT / 'config/merchant-defaults.jso
 ORIGIN = CONFIG['origin']
 G = 'http://base.google.com/ns/1.0'
 S = 'http://www.sitemaps.org/schemas/sitemap/0.9'
-CATEGORIES = {'panna': '鮮奶酪', 'pudding': '烤布丁', 'snowflake': '雪花酥', 'coffee': '咖啡'}
+CATEGORIES = {'panna': '鮮奶酪', 'pudding': '烤布丁', 'snowflake': '雪花酥', 'coffee': '咖啡', 'cake': '戚風蛋糕'}
 
 
 class TextOnly(HTMLParser):
@@ -118,7 +118,7 @@ def normalize(snapshot):
             raise ValueError('Invalid or duplicate product ID')
         seen.add(pid)
         base = DEFAULTS.get(pid)
-        if base is None and pid < 100:
+        if base is None and pid < 100 and not (27 <= pid <= 31 and record.get('category') == 'cake' and record.get('fields')):
             raise ValueError('Default product definitions need updating')
         fields = {**(record.get('fields') or {}), **snapshot['edits'].get(str(pid), {})}
         base = base or {}
@@ -200,6 +200,8 @@ def display_image(path, sizes):
 
 
 def shipping_note(product):
+    if product['category'] == 'cake':
+        return '冷藏保存 3 天。自取、預約外送 1 片起，團購與冷藏宅配每 6 片一組，可混搭口味。含蛋糕訂單預設下單後第 2 天起可取貨或出貨。'
     if product['category'] == 'snowflake':
         return '含雪花酥的整筆訂單僅限門市取貨。常溫保存期限：取貨日起8–10天；外包裝袋顏色隨機搭配不指定。'
     if product['category'] == 'coffee':
@@ -208,6 +210,8 @@ def shipping_note(product):
 
 
 def contents_note(product):
+    if product['category'] == 'cake':
+        return '單片玻璃紙包裝'
     text = product['netWeight'] or '規格依商品包裝標示'
     if product['quantity'] > 1 and product['category'] in ('panna', 'pudding'):
         return f"每杯{text}；共{product['quantity']}杯"
@@ -237,13 +241,13 @@ def product_page(product, updated):
         price_note = '每盒6杯，依本頁固定口味組合計價。'
     else:
         cta = '/#menu-item-' + str(p['id'])
-        unit = '包' if p['category'] == 'snowflake' else '杯'
+        unit = '包' if p['category'] == 'snowflake' else '片' if p['category'] == 'cake' else '杯'
         if p['quantity'] > 1:
             price_note = (f'{preorder_note}每筆 {p["quantity"]} {unit}起訂。'
                           f'每{unit} NT$ {p["unitPrice"]:,}，本頁價格為 {p["quantity"]} {unit}合計。')
             preorder_note = ''
         else:
-            price_note = f'每{unit}售價。'
+            price_note = '每片售價，口味任選 3 片 100 元。' if p['category'] == 'cake' else f'每{unit}售價。'
     indicators = f'<div class="gallery-controls"><button type="button" data-gallery-prev aria-label="上一張照片">上一張</button><output aria-live="polite">1 / {len(p["images"])}</output><button type="button" data-gallery-next aria-label="下一張照片">下一張</button></div>' if len(p['images']) > 1 else ''
     lead = '取貨日期依各商品備貨天數、店休日與官網開放日期安排；可選日期於購物車確認。'
     body = f'''<p class="breadcrumb"><a href="/products/">商品詳情</a> / {escape(p['name'])}</p>

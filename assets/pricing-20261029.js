@@ -10,13 +10,14 @@ var HelloPannaPricing = (function () {
   catalog[26]={name:'烤布布',price:50,pudding:true};
   function integer(n,min,max,label){n=Number(n);if(!Number.isSafeInteger(n)||n<min||n>max)throw new Error(label+'不正確');return n;}
   function productCategory(product) {
+    if (product.cake) return 'cake';
     if (product.bag) return 'bag';
     if (product.snowflake) return 'snowflake';
     if (product.coffee) return 'coffee';
     return product.pudding ? 'pudding' : 'panna';
   }
   function productDefinition(name,price,category) {
-    return {name:name, price:price, snowflake:category==='snowflake', coffee:category==='coffee', pudding:category==='pudding'};
+    return {name:name, price:price, cake:category==='cake', snowflake:category==='snowflake', coffee:category==='coffee', pudding:category==='pudding'};
   }
   function minimumQuantityShortfalls(items, options) {
     options = options || {};
@@ -33,11 +34,42 @@ var HelloPannaPricing = (function () {
       var product = products[id], quantity = quantities[id], minimum = product.minimumQuantity;
       if (quantity >= minimum) return;
       var title = settings[id] && settings[id].title || product.name;
-      var unit = product.snowflake ? '包' : product.bag ? '只' : '杯';
+      var unit = product.cake ? '片' : product.snowflake ? '包' : product.bag ? '只' : '杯';
       shortfalls.push({id:Number(id), quantity:quantity, minimum:minimum, unit:unit,
         message:'「' + title + '」每筆至少訂購 ' + minimum + ' ' + unit + '，還差 ' + (minimum - quantity) + ' ' + unit});
     });
     return shortfalls;
+  }
+  function cakeOffer(items) {
+    var lines = items.filter(function(line) { return line.category === 'cake' && !line.isGift; })
+      .sort(function(a,b) { return b.price - a.price; });
+    var quantity = 0, groupAmount = 0, discount = 0;
+    lines.forEach(function(line) {
+      for (var slice = 0; slice < line.quantity; slice++) {
+        quantity++;
+        groupAmount += line.price;
+        if (quantity % 3 === 0) {
+          discount += Math.max(0, groupAmount - 100);
+          groupAmount = 0;
+        }
+      }
+    });
+    return {quantity:quantity, groups:Math.floor(quantity/3), discount:discount};
+  }
+  function fulfillmentIssue(mode, cups, cakes) {
+    if (mode === '預約外送') {
+      if (cups < 12 && (cups > 0 || !cakes)) return '杯裝甜點預約外送滿 12 杯，還差 ' + (12-cups) + ' 杯。純戚風蛋糕 1 片即可預約外送。';
+      return '';
+    }
+    if (mode !== '宅配' && mode !== '團購') return '';
+    if (cakes % 6) return '戚風蛋糕可混搭口味，每 6 片一組。目前 ' + cakes + ' 片，再加 ' + (6-cakes%6) + ' 片即可。';
+    if (mode === '宅配' && (cups % 6 || (!cups && !cakes))) {
+      return '宅配每盒 6 杯。奶酪與烤布丁目前共 ' + cups + ' 杯，再選 ' + (6-cups%6) + ' 杯即可裝盒結帳。';
+    }
+    return '';
+  }
+  function groupMinimumMet(cups, cakes) {
+    return cups >= 24 || (cups === 0 && cakes >= 6 && cakes % 6 === 0);
   }
   function quote(input,options){
     options=options||{};var benefits=options.benefits||{},delivery=options.delivery||'自取';
@@ -60,13 +92,13 @@ var HelloPannaPricing = (function () {
       counts[id] = (counts[id] || 0) + quantity;
       if (p.snowflake) snowflake += quantity;
       else if (p.coffee) coffee += quantity;
-      else if (!p.bag) {
+      else if (!p.bag && !p.cake) {
         cups += quantity;
         dessertAmount += price * quantity;
         if (!p.pudding) panna += quantity;
       }
       var line = {id:id, name:p.name + temperatureLabel, price:price, quantity:quantity,
-        temperature:temperature, category:p.snowflake ? 'snowflake' : p.coffee ? 'coffee' : p.bag ? 'bag' : 'dessert'};
+        temperature:temperature, category:p.cake ? 'cake' : p.snowflake ? 'snowflake' : p.coffee ? 'coffee' : p.bag ? 'bag' : 'dessert'};
       if (settings.title && settings.title !== p.name) line.displayName = settings.title + temperatureLabel;
       items.push(line);
     });
@@ -94,7 +126,8 @@ var HelloPannaPricing = (function () {
         coffeeDiscount += discountQuantity * Math.min(10, line.price);
         coffeeLeft -= discountQuantity;
       });
-    var base = raw - coffeeDiscount - snowflakeDiscount;
+    var cake = cakeOffer(items);
+    var base = raw - coffeeDiscount - snowflakeDiscount - cake.discount;
     var candidates=[];
     if(benefits.first===true&&(counts[1]||0)>=2&&(counts[2]||0)>=2&&(counts[7]||0)>=2)candidates.push({code:'FIRST20',name:'首購人氣六入折20元',amount:Math.min(20,base)});
     // 舊訂單後台重算仍保留其原折抵；新版結帳不會傳回 rewardId。
@@ -111,14 +144,16 @@ var HelloPannaPricing = (function () {
     if(selection==='auto')chosen=candidates[0]||null;
     else if(selection!=='none')chosen=candidates.filter(function(x){return x.code===selection;})[0]||null;
     var promo=chosen?chosen.amount:0,used=integer(options.usedPoints||0,0,999999,'折抵點數');
-    if(chosen&&chosen.code==='RECEIPT'){coffeeDiscount=0;base=raw-snowflakeDiscount;used=0;}
+    if(chosen&&chosen.code==='RECEIPT'){coffeeDiscount=0;base=raw-snowflakeDiscount-cake.discount;used=0;}
     used=Math.min(used,Math.max(0,base-promo));
     var shippingBase=0,shippingDiscount=0;
-    if(delivery==='宅配'&&cups){shippingBase=cups<=12?130:(cups<=48?170:210);shippingDiscount=raw>=2000?shippingBase:(raw>=1200?Math.min(50,shippingBase):0);}
+    var coldUnits=cups+cake.quantity;
+    if(delivery==='宅配'&&coldUnits){shippingBase=coldUnits<=12?130:(coldUnits<=48?170:210);shippingDiscount=raw>=2000?shippingBase:(raw>=1200?Math.min(50,shippingBase):0);}
     var shipping=shippingBase-shippingDiscount;
-    return {version:version,items:items,raw:raw,cups:cups,coffee:coffee,panna:panna,snowflake:snowflake,snowflakeGroups:snowflakeGroups,snowflakeDiscount:snowflakeDiscount,coffeeCups:coffeeCups,coffeeDiscount:coffeeDiscount,promo:chosen,candidates:candidates,usedPoints:used,discount:snowflakeDiscount+coffeeDiscount+promo+used,shippingBase:shippingBase,shippingDiscount:shippingDiscount,shipping:shipping,freeBags:Math.floor(cups/12),total:Math.max(0,base-promo-used)+shipping};
+    return {version:version,items:items,raw:raw,cups:cups,cakes:cake.quantity,cakeGroups:cake.groups,cakeDiscount:cake.discount,coffee:coffee,panna:panna,snowflake:snowflake,snowflakeGroups:snowflakeGroups,snowflakeDiscount:snowflakeDiscount,coffeeCups:coffeeCups,coffeeDiscount:coffeeDiscount,promo:chosen,candidates:candidates,usedPoints:used,discount:cake.discount+snowflakeDiscount+coffeeDiscount+promo+used,shippingBase:shippingBase,shippingDiscount:shippingDiscount,shipping:shipping,freeBags:Math.floor(cups/12),total:Math.max(0,base-promo-used)+shipping};
   }
   return {version:version,catalog:catalog,quote:quote,productCategory:productCategory,productDefinition:productDefinition,
-    minimumQuantityShortfalls:minimumQuantityShortfalls};
+    minimumQuantityShortfalls:minimumQuantityShortfalls, cakeOffer:cakeOffer, fulfillmentIssue:fulfillmentIssue,
+    groupMinimumMet:groupMinimumMet};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=HelloPannaPricing;

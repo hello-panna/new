@@ -108,7 +108,7 @@ function productImageUrl(path) {
 
 const WEB_PRODUCT_VERSION = 'WEB_PRODUCT_EDITOR_20261109_1';
 const WEB_PRODUCT_SCHEMA = 'WEB_PRODUCT_EDITOR_20261109_2';
-const WEB_PRODUCT_CATEGORIES = {panna:'鮮奶酪', pudding:'烤布丁', snowflake:'雪花酥', coffee:'咖啡'};
+const WEB_PRODUCT_CATEGORIES = {panna:'鮮奶酪', pudding:'烤布丁', cake:'戚風蛋糕', snowflake:'雪花酥', coffee:'咖啡'};
 const WEB_PRODUCT_TEXT_LIMITS = {title:64, subtitle:100, ingredients:800, description:1200, netWeight:60};
 let webProductSettings = Object.create(null);
 let webCatalogProducts = Object.create(null);
@@ -125,7 +125,7 @@ function webProductMinimumQuantity(id) {
 
 function webProductOrderUnit(id) {
   const product = webOrderCatalog()[id];
-  return product?.snowflake ? '包' : product?.bag ? '只' : '杯';
+  return product?.cake ? '片' : product?.snowflake ? '包' : product?.bag ? '只' : '杯';
 }
 
 function webProductMinimumLabel(id) {
@@ -183,7 +183,7 @@ function applyWebProductCatalog(snapshot) {
         throw new Error('商品分類格式異常');
       }
     } else {
-      if (id < 100) throw new Error('商品編號格式異常');
+      if (id < 100 && !(id >= 27 && id <= 31 && category === 'cake')) throw new Error('商品編號格式異常');
       settings[id] = readProductFields(record.fields,true);
       catalog[id] = HelloPannaPricing.productDefinition(name,settings[id].price,category);
     }
@@ -362,14 +362,19 @@ function startPublicProductCatalog() {
       for (const [id, view] of cards) {
         const product = webCatalogProducts[id];
         if (!product) {
+          if (view.card.hasAttribute('data-chiffon-preview')) { view.nodes.link.hidden = true; continue; }
           view.card.remove();
           cards.delete(id);
           continue;
         }
         const {nodes,original} = view, edits = webProductSettings[id] || {};
+        if (view.card.hasAttribute('data-chiffon-preview')) {
+          nodes.link.href = '/#menu-item-' + id;
+          nodes.link.hidden = false;
+        }
         nodes.title.textContent = edits.title ?? original.title;
         nodes.price.textContent = edits.price === undefined ? original.price :
-          'NT$ ' + edits.price.toLocaleString('zh-TW') + (product.category === 'snowflake' ? '／包' : '／杯');
+          'NT$ ' + edits.price.toLocaleString('zh-TW') + ('／' + webProductOrderUnit(id));
         nodes.minimum.textContent = webProductMinimumLabel(id);
         nodes.subtitle.textContent = edits.subtitle ?? original.subtitle;
         nodes.netWeight.textContent = edits.netWeight === undefined ? original.netWeight :

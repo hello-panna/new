@@ -4,7 +4,15 @@ const S={config:null,group:null,order:null,busy:false,token:'',memberToken:'',mo
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),M=n=>'NT$ '+Number(n||0).toLocaleString('zh-TW');
 const random=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(n=>n.toString(16).padStart(2,'0')).join('');
 const addDay=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-const total=items=>items.reduce((sum,i)=>sum+i.quantity*i.price,0);
+const cakeOffer=items=>HelloPannaPricing.cakeOffer(items);
+const cupItems=items=>items.filter(item=>item.category!=='cake');
+const total=items=>items.reduce((sum,i)=>sum+i.quantity*i.price,0)-cakeOffer(items).discount;
+function quantityText(cups,cakes) {
+  return [cups ? cups+' 杯' : '', cakes ? cakes+' 片' : ''].filter(Boolean).join('、') || '0 件';
+}
+function cakeDiscountLine(offer) {
+  return offer.discount ? '<div class="money"><span>戚風蛋糕任選 3 片 100 元</span><span>−'+M(offer.discount)+'</span></div>' : '';
+}
 const publicLink=id=>location.origin+'/group.html#public/'+id;
 const hostLink=(id,token)=>location.origin+'/group.html#host/'+id+'/'+token;
 const memberLink=(id,token)=>location.origin+'/group.html#member/'+id+'/'+token;
@@ -31,7 +39,7 @@ async function task(fn) {
 }
 function linkField(label,value){return '<label>'+E(label)+'<input readonly class="linkfield" value="'+E(value)+'" onclick="this.select()"></label><button class="secondary" data-copy="'+E(value)+'">複製連結</button>';}
 function deliveryDetails(){return document.getElementById('group-delivery-details-template').innerHTML;}
-function home(){S.mode='home';app.innerHTML='<section class="hero"><p class="eyebrow">HELLO・LET’S SHARE</p><h1>把喜歡的好酪，<br>一起帶回去。</h1><p>奶酪與烤布丁，自由選口味。團員自行登記，再交給團主統一安排。</p></section>'+deliveryDetails()+'<div class="layout"><section class="panel"><h2>申請成為團主</h2><p>24杯起成團，每滿12杯贈一只保冷袋。可選門市自取或本島冷藏宅配。</p>'+(S.config.release.groupEnabled&&S.config.emailAvailable!==false?'<form id="create"><div class="fields"><label>團購名稱<input name="title" maxlength="80" required placeholder="例如：辦公室奶酪團"></label><label>團主姓名<input name="name" maxlength="80" required></label><label>手機<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xxxxxxxx"></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div><label>團員登記截止時間（台灣時間）<input name="cutoff" type="datetime-local" required max="'+addDay(S.config.today,30)+'T23:59" min="'+S.config.today+'T00:00"></label><small>建團起30天內，確定後不能往後延期。</small><label><input type="checkbox" name="notify" checked>團員新增、修改或取消時寄Email通知我</label><label><input type="checkbox" required>了解團員只向團主付款，由團主結單後向好酪付款。</label><button class="wide">申請並驗證Email</button></form>':'<div class="notice">'+(S.config.release.groupEnabled?'暫時無法寄送驗證信。請稍後再試或聯絡好酪。':'目前未開放新團購。已建立的團購仍可從原管理連結查看。')+'</div>')+'</section><aside class="panel"><h2>我的管理連結</h2><p class="subtle">此裝置保存的團購。跨裝置請使用您保存的私人連結。</p>'+saved().map(x=>'<p><a href="#'+x.kind+'/'+E(x.id)+'/'+E(x.token)+'">'+E(x.title)+'・'+(x.kind==='host'?'團主':'我的登記')+'</a></p>').join('')+'<h3>怎麼開始？</h3><p>申請並完成信箱驗證 → 好酪確認 → 分享團員連結 → 結單前選配送 → 好酪確認供貨 → 團主付款。</p></aside></div>';}
+function home(){S.mode='home';app.innerHTML='<section class="hero"><p class="eyebrow">HELLO・LET’S SHARE</p><h1>把喜歡的好酪，<br>一起帶回去。</h1><p>奶酪、烤布丁與戚風蛋糕，可自由選口味。團員自行登記，再交給團主統一安排。</p></section>'+deliveryDetails()+'<div class="layout"><section class="panel"><h2>申請成為團主</h2><p>杯裝甜點 24 杯起成團，每滿 12 杯贈一只保冷袋。純戚風蛋糕任選 6 片起成團，混單的杯數、片數分開計算。可選門市自取或本島冷藏宅配。</p>'+(S.config.release.groupEnabled&&S.config.emailAvailable!==false?'<form id="create"><div class="fields"><label>團購名稱<input name="title" maxlength="80" required placeholder="例如：辦公室奶酪團"></label><label>團主姓名<input name="name" maxlength="80" required></label><label>手機<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xxxxxxxx"></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div><label>團員登記截止時間（台灣時間）<input name="cutoff" type="datetime-local" required max="'+addDay(S.config.today,30)+'T23:59" min="'+S.config.today+'T00:00"></label><small>建團起30天內，確定後不能往後延期。</small><label><input type="checkbox" name="notify" checked>團員新增、修改或取消時寄Email通知我</label><label><input type="checkbox" required>了解團員只向團主付款，由團主結單後向好酪付款。</label><button class="wide">申請並驗證Email</button></form>':'<div class="notice">'+(S.config.release.groupEnabled?'暫時無法寄送驗證信。請稍後再試或聯絡好酪。':'目前未開放新團購。已建立的團購仍可從原管理連結查看。')+'</div>')+'</section><aside class="panel"><h2>我的管理連結</h2><p class="subtle">此裝置保存的團購。跨裝置請使用您保存的私人連結。</p>'+saved().map(x=>'<p><a href="#'+x.kind+'/'+E(x.id)+'/'+E(x.token)+'">'+E(x.title)+'・'+(x.kind==='host'?'團主':'我的登記')+'</a></p>').join('')+'<h3>怎麼開始？</h3><p>申請並完成信箱驗證 → 好酪確認 → 分享團員連結 → 結單前選配送 → 好酪確認供貨 → 團主付款。</p></aside></div>';}
 function createBody(form){const f=new FormData(form);return Object.fromEntries(f);}
 function itemCards(g,order){return g.products.map(p=>{const qty=order?.items.find(i=>i.id===p.id)?.quantity||0;return '<article class="product"><div class="media">'+p.images.map(image=>'<img loading="lazy" src="'+E(image.split('/').map(encodeURIComponent).join('/'))+'" alt="'+E(p.title)+'">').join('')+'</div><div class="copy"><h3>'+E(p.title)+'</h3><strong>'+M(p.price)+'／杯</strong><p class="subtle">'+E(p.subtitle||'')+'</p><details><summary>口味與成分</summary><p>'+E(p.description||'')+'</p><p>成分：'+E(p.ingredients||'')+'</p>'+(p.netWeight?'<p>淨重：'+E(p.netWeight)+'</p>':'')+'</details><label>訂購杯數<input type="number" name="qty-'+p.id+'" data-product="'+p.id+'" min="0" step="1" value="'+qty+'" inputmode="numeric"></label>'+(p.minimumQuantity>1?'<small>本品項每筆至少'+p.minimumQuantity+'杯</small>':'')+'</div></article>';}).join('');}
 const groupCart = {quantities: new Map(), boxes: [], category: 'all'};
@@ -50,7 +58,7 @@ function memberProductButton(product) {
     const quantity = groupCart.quantities.get(product.id);
     if (quantity) return HelloPannaOrderSelection.quantity(product.id, quantity, title);
     const minimum = product.minimumQuantity || 1;
-    return `<button class="wide" type="button" data-member-add="${product.id}" aria-label="加入${E(title)}購物車">＋ ${minimum > 1 ? '加入 ' + minimum + ' 杯' : '加入購物車'}</button>`;
+    return `<button class="wide" type="button" data-member-add="${product.id}" aria-label="加入${E(title)}購物車">＋ ${minimum > 1 ? '加入 ' + minimum + (product.category==='cake'?' 片':' 杯') : '加入購物車'}</button>`;
 }
 
 function memberMenu() {
@@ -64,7 +72,8 @@ function memberMenu() {
         const photos = (product.images || []).map(path => `<img loading="lazy" decoding="async" src="${memberPhotoPath(path)}" alt="${E(title)}">`);
         return `<article class="product gp-member-product">
           <div class="gp-member-photo"><div class="media">${photos.join('')}</div>${rank ? `<span class="gp-ranking">${rank}</span>` : ''}</div>
-          <div class="copy"><h3>${E(title)}</h3><strong>${M(product.price)}／杯</strong>
+          <div class="copy"><h3>${E(title)}</h3><strong>${M(product.price)}／${product.category === 'cake' ? '片' : '杯'}</strong>
+          ${product.category==='cake' ? '<small>任選 3 片 100 元，每筆團購可混搭 6 片的倍數。</small>' : ''}
           ${product.subtitle ? `<small>${E(product.subtitle)}</small>` : ''}
           <details><summary>口味介紹・完整成分</summary>${product.description ? `<p>${E(product.description)}</p>` : ''}
             ${product.ingredients ? `<p>成分 ${E(product.ingredients)}</p>` : ''}${product.netWeight ? `<p>淨重 ${E(product.netWeight)}</p>` : ''}
@@ -82,7 +91,7 @@ function memberShopPage(order) {
           <figcaption><h2>六杯盒裝範例</h2><p>每盒 6 杯，奶酪與烤布丁可混搭。把口味加入購物車後，點「自訂每盒口味」。</p><a href="gifts.html#gift-photos" target="_blank" rel="noopener">看更多盒裝實拍</a></figcaption>
         </figure>
         <div class="gp-member-categories" role="group" aria-label="商品分類">
-          ${[['all','全部'],['popular','人氣'],['panna','鮮奶酪'],['pudding','烤布丁']].map(([key,label]) =>
+          ${[['all','全部'],['popular','人氣'],['panna','鮮奶酪'],['pudding','烤布丁'],...(S.group.products.some(p=>p.category==='cake')?[['cake','戚風蛋糕']]:[])].map(([key,label]) =>
               `<button type="button" class="secondary" data-member-category="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}
         </div>
         <div id="gp-member-catalog" class="grid"></div>
@@ -117,28 +126,30 @@ function memberShopPage(order) {
 
 function updateMemberReview(items) {
     const review = document.getElementById('gp-member-review');
-    const cups = items.reduce((sum, item) => sum + item.quantity, 0);
-    const packing = items.length && S.config.packingVersion === 1 ? HelloGroupPacking.lines(items, groupCart.boxes) : [];
+    const cups = cupItems(items).reduce((sum, item) => sum + item.quantity, 0);
+    const offer = cakeOffer(items);
+    const packing = items.length && S.config.packingVersion === 1 ? HelloGroupPacking.lines(cupItems(items), groupCart.boxes) : [];
     review.innerHTML = items.map(item => `<div class="money"><span>${E(item.displayName)} × ${item.quantity}</span><span>${M(item.price * item.quantity)}</span></div>`).join('') +
         (packing.length ? `<details class="gp-review-packing"><summary>${groupCart.boxes.length ? '檢視自訂裝盒' : '包裝由好酪安排'}</summary>${packingList(packing)}</details>` : '') +
-        `<div class="money total"><span>${cups} 杯・付給團主</span><span>${M(total(items))}</span></div>`;
+        cakeDiscountLine(offer) + `<div class="money total"><span>${quantityText(cups,offer.quantity)}・付給團主</span><span>${M(total(items))}</span></div>`;
 }
 
 function updateMemberCart() {
     const items = memberItems();
-    const cups = items.reduce((sum, item) => sum + item.quantity, 0);
+    const cups = cupItems(items).reduce((sum, item) => sum + item.quantity, 0);
+    const offer = cakeOffer(items);
     const value = total(items);
-    document.getElementById('gp-member-total').textContent = `${cups} 杯 ・ ${M(value)}`;
-    document.getElementById('gp-member-next').disabled = !cups;
+    document.getElementById('gp-member-total').textContent = `${quantityText(cups,offer.quantity)} ・ ${M(value)}`;
+    document.getElementById('gp-member-next').disabled = !items.length;
     const dialog = document.getElementById('gp-member-cart-dialog');
-    dialog.querySelector('[data-member-confirm-cart]').disabled = !cups;
+    dialog.querySelector('[data-member-confirm-cart]').disabled = !items.length;
     dialog.querySelector('#gp-member-cart-lines').innerHTML = items.length ?
         items.map(item => HelloPannaOrderSelection.cartLine({
             image: `<img src="${memberPhotoPath(item.images?.[0] || 'logo.jpg')}" alt="${E(item.displayName)}" width="50" height="50">`,
-            title: item.displayName, unit: '杯', price: item.price, subtotal: M(item.quantity * item.price),
+            title: item.displayName, unit: item.category==='cake'?'片':'杯', price: item.price, subtotal: M(item.quantity * item.price),
             control: HelloPannaOrderSelection.quantity(item.id, item.quantity, item.displayName)
         })).join('') + (cups >= 6 && S.config.packingVersion === 1 ? `<section class="gp-cart-packing"><div><strong>裝盒方式</strong><small id="gp-member-box-caption">${groupCart.boxes.length ? '已自訂 ' + groupCart.boxes.length + ' 盒' : '由好酪安排'}</small></div><button type="button" class="secondary" data-member-packing>自訂每盒口味</button></section>` : '') +
-        `<div class="money total"><span>付給團主</span><span>${M(value)}</span></div>` : '<p>購物車還空著，先挑喜歡的口味吧。</p>';
+        cakeDiscountLine(offer) + `<div class="money total"><span>付給團主</span><span>${M(value)}</span></div>` : '<p>購物車還空著，先挑喜歡的口味吧。</p>';
     updateMemberReview(items);
 }
 
@@ -148,7 +159,7 @@ function setMemberQuantity(id, value, typing, control) {
     const previous = groupCart.quantities.get(id) || 0;
     const input = control?.querySelector('input');
     if (!product || !Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(quantity * product.price)) {
-        say('請輸入有效杯數');
+        say('請輸入有效數量');
         if (input) input.value = previous;
         return;
     }
@@ -157,7 +168,7 @@ function setMemberQuantity(id, value, typing, control) {
     const scope = control?.closest('#gp-member-cart-dialog') ? '#gp-member-cart-lines' : '#gp-member-catalog';
     if (quantity) groupCart.quantities.set(id, quantity);
     else groupCart.quantities.delete(id);
-    const reconciled = HelloPannaOrderSelection.keepBoxes(memberItems(), groupCart.boxes);
+    const reconciled = HelloPannaOrderSelection.keepBoxes(cupItems(memberItems()), groupCart.boxes);
     groupCart.boxes = reconciled.boxes;
     changeMemberProductButton(product);
     updateMemberCart();
@@ -172,9 +183,11 @@ function changeMemberProductButton(product) {
 
 function showMemberContact() {
     const items = memberItems();
+    const issue = HelloPannaPricing.fulfillmentIssue('團購',0,cakeOffer(items).quantity);
+    if (issue) { document.getElementById('gp-member-cart-status').textContent = issue; return; }
     if (!items.length) throw Error('請至少選購一項商品');
     const shortfall = items.find(item => item.quantity < item.minimumQuantity);
-    if (shortfall) throw Error(shortfall.displayName + '至少訂購 ' + shortfall.minimumQuantity + ' 杯');
+    if (shortfall) throw Error(shortfall.displayName + '至少訂購 ' + shortfall.minimumQuantity + (shortfall.category==='cake'?' 片':' 杯'));
     document.getElementById('gp-member-cart-dialog').close();
     document.getElementById('gp-member-shop').hidden = true;
     document.getElementById('gp-member-bar').hidden = true;
@@ -205,7 +218,7 @@ function memberCartAction(button) {
         app.querySelectorAll('[data-member-category]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
         memberMenu();
     } else if (button.hasAttribute('data-member-packing')) {
-        HelloPannaOrderSelection.openPacking({items:memberItems(), boxes:groupCart.boxes, update(boxes) {
+        HelloPannaOrderSelection.openPacking({items:cupItems(memberItems()), boxes:groupCart.boxes, update(boxes) {
             groupCart.boxes = boxes.slice();
             document.getElementById('gp-member-box-caption').textContent = boxes.length ? '已自訂 ' + boxes.length + ' 盒' : '由好酪安排';
             updateMemberReview(memberItems());
@@ -258,7 +271,7 @@ function pendingSupply(group) {
       <div class="actions"><a class="button" href="https://lin.ee/UHEkfgW" target="_blank" rel="noopener">用 LINE 通知好酪已結單</a>
       <button type="button" class="secondary" data-copy="${E(text)}" data-copy-result="通知內容已複製">複製通知內容</button></div></section>`;
 }
-function host(g){S.group=g;S.mode='host';remember('host',g.id,S.token,g.title);let q=g.quote,canClose=g.status==='open';app.innerHTML='<section class="hero"><p class="eyebrow">PRIVATE・團主工作台</p><h1>'+E(g.title)+'</h1><p>團購 '+E(g.id)+'・截止 '+E(g.cutoff.replace('T',' '))+'（台灣時間，不可延期）</p><div class="actions"><button class="secondary" data-refresh>重新同步</button><button class="secondary" data-print>列印團員分裝表</button></div></section>'+pendingSupply(g)+(g.status==='verify_email'?'<section class="panel"><h2>驗證團主Email</h2><p>驗證信寄送至 '+E(g.host.email)+'。請在收到後輸入，驗證碼自發出起10分鐘內有效。</p><form id="verify"><label>六碼驗證碼<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button>完成驗證</button><button type="button" class="secondary" data-resend>重新寄送</button></form></section>':g.status==='pending'?'<div class="notice">已完成信箱驗證，等待好酪核准開團。核准後才能分享團員登記連結。</div>':'')+'<div class="layout"><section><div class="panel no-print"><h2>團員專用連結</h2>'+linkField('只分享這個連結給團員',publicLink(g.id))+'<small>請勿分享瀏覽器網址或下方團主管理連結。</small><details><summary>保存團主管理連結</summary>'+linkField('私人管理連結',hostLink(g.id,S.token))+'</details></div><section class="panel"><h2>團員登記與收款</h2><p>'+q.cups+' 杯・整團保冷袋 '+q.freeBags+' 只</p>'+renderOrders(g)+'</section></section><aside><section class="panel no-print"><h2>團主付款試算</h2>'+money('團員商品合計',q.raw)+money('團主商品折扣（'+q.rate+'%）',-q.discount)+money('運費',q.shipping)+money('向好酪應付',q.total,true)+'<small>24～100杯商品款折5%，101杯以上折6%。運費依折扣前商品款計算，結單後以好酪總單為準。</small></section>'+(canClose?'<section class="panel no-print"><h2>結單與配送安排</h2><p>先選付款安排日，再選開放的取貨或出貨日期。</p>'+fulfillmentForm(g)+'</section>':g.orderId?'<section class="panel no-print"><h2>好酪總訂單 #'+E(g.orderId)+'</h2><p>'+E(g.payment?.summaryDate||g.fulfillment.day)+'・'+E(g.fulfillment.delivery)+'</p><p>付款安排日 '+E(g.fulfillment.paymentDay)+'</p><p>付款狀態：'+(g.payment?.paid?'已付款':g.paymentApproved?'可接續付款':'等待好酪確認供貨')+'</p>'+money('總單應付',g.payment?.total??q.total,true)+(g.paymentApproved&&!g.payment?.paid?'<label>付款方式<select id="group-pay-method"><option value="Credit">信用卡</option><option value="ApplePay">Apple Pay</option><option value="ATM">ATM轉帳</option><option value="TWQR">TWQR 行動支付</option><option value="LinePay">LINE Pay（人工核款）</option></select></label><small class="payment-method-help">Apple Pay 依綠界付款頁支援的裝置與付款設定。請先選定付款方式再接續付款。</small><button data-pay class="wide">接續這張總單付款</button>':'')+'<small>付款完成仍以好酪或金流核對結果為準，返回網站不代表付款成功。逾付款安排日請先聯絡好酪改期。</small></section>':'')+'</aside></div><section class="panel no-print"><h2>團員異動Email</h2><p>寄送到 '+E(g.host.email)+'；'+(g.notify?'已啟用新增、修改與取消通知。':'本團未啟用團員異動通知。')+'</p>'+g.mail.slice(-12).reverse().map(m=>'<p>'+E(m.subject)+' <strong>'+({sent:'已寄出',pending:'待寄送',failed:'等待重試',undelivered:'寄送未成功',expired:'驗證碼已失效'}[m.status]||'處理中')+'</strong></p>').join('')+'</section>';const select=document.getElementById('group-pay-method');if(select&&g.paymentChoice){select.value=g.paymentChoice;select.disabled=true;}if(canClose)previewShipping();}
+function host(g){S.group=g;S.mode='host';remember('host',g.id,S.token,g.title);let q=g.quote,canClose=g.status==='open';app.innerHTML='<section class="hero"><p class="eyebrow">PRIVATE・團主工作台</p><h1>'+E(g.title)+'</h1><p>團購 '+E(g.id)+'・截止 '+E(g.cutoff.replace('T',' '))+'（台灣時間，不可延期）</p><div class="actions"><button class="secondary" data-refresh>重新同步</button><button class="secondary" data-print>列印團員分裝表</button></div></section>'+pendingSupply(g)+(g.status==='verify_email'?'<section class="panel"><h2>驗證團主Email</h2><p>驗證信寄送至 '+E(g.host.email)+'。請在收到後輸入，驗證碼自發出起10分鐘內有效。</p><form id="verify"><label>六碼驗證碼<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button>完成驗證</button><button type="button" class="secondary" data-resend>重新寄送</button></form></section>':g.status==='pending'?'<div class="notice">已完成信箱驗證，等待好酪核准開團。核准後才能分享團員登記連結。</div>':'')+'<div class="layout"><section><div class="panel no-print"><h2>團員專用連結</h2>'+linkField('只分享這個連結給團員',publicLink(g.id))+'<small>請勿分享瀏覽器網址或下方團主管理連結。</small><details><summary>保存團主管理連結</summary>'+linkField('私人管理連結',hostLink(g.id,S.token))+'</details></div><section class="panel"><h2>團員登記與收款</h2><p>'+quantityText(q.cups,q.cakes)+'・整團保冷袋 '+q.freeBags+' 只</p>'+renderOrders(g)+'</section></section><aside><section class="panel no-print"><h2>團主付款試算</h2>'+money('團員商品合計',q.raw)+(q.cakeDiscount?money('戚風蛋糕任選 3 片 100 元',-q.cakeDiscount):'')+money('杯裝甜點團主折扣（'+q.rate+'%）',-(q.discount-(q.cakeDiscount||0)))+money('運費',q.shipping)+money('向好酪應付',q.total,true)+'<small>24～100杯商品款折5%，101杯以上折6%。運費依折扣前商品款計算，結單後以好酪總單為準。</small></section>'+(canClose?'<section class="panel no-print"><h2>結單與配送安排</h2><p>先選付款安排日，再選開放的取貨或出貨日期。</p>'+fulfillmentForm(g)+'</section>':g.orderId?'<section class="panel no-print"><h2>好酪總訂單 #'+E(g.orderId)+'</h2><p>'+E(g.payment?.summaryDate||g.fulfillment.day)+'・'+E(g.fulfillment.delivery)+'</p><p>付款安排日 '+E(g.fulfillment.paymentDay)+'</p><p>付款狀態：'+(g.payment?.paid?'已付款':g.paymentApproved?'可接續付款':'等待好酪確認供貨')+'</p>'+money('總單應付',g.payment?.total??q.total,true)+(g.paymentApproved&&!g.payment?.paid?'<label>付款方式<select id="group-pay-method"><option value="Credit">信用卡</option><option value="ApplePay">Apple Pay</option><option value="ATM">ATM轉帳</option><option value="TWQR">TWQR 行動支付</option><option value="LinePay">LINE Pay（人工核款）</option></select></label><small class="payment-method-help">Apple Pay 依綠界付款頁支援的裝置與付款設定。請先選定付款方式再接續付款。</small><button data-pay class="wide">接續這張總單付款</button>':'')+'<small>付款完成仍以好酪或金流核對結果為準，返回網站不代表付款成功。逾付款安排日請先聯絡好酪改期。</small></section>':'')+'</aside></div><section class="panel no-print"><h2>團員異動Email</h2><p>寄送到 '+E(g.host.email)+'；'+(g.notify?'已啟用新增、修改與取消通知。':'本團未啟用團員異動通知。')+'</p>'+g.mail.slice(-12).reverse().map(m=>'<p>'+E(m.subject)+' <strong>'+({sent:'已寄出',pending:'待寄送',failed:'等待重試',undelivered:'寄送未成功',expired:'驗證碼已失效'}[m.status]||'處理中')+'</strong></p>').join('')+'</section>';const select=document.getElementById('group-pay-method');if(select&&g.paymentChoice){select.value=g.paymentChoice;select.disabled=true;}if(canClose)previewShipping();}
 function money(label,n,large){return '<div class="money'+(large?' total':'')+'"><span>'+E(label)+'</span><span>'+M(n)+'</span></div>';}
 function renderOrders(g){return (g.adminAdjusted?'<p class="notice warn">總單已由門市調整，以下保留團員原登記。分裝前請與好酪核對差異。</p>':'')+'<div class="table-wrap"><table class="group-order-table" role="table"><thead><tr><th>團員</th><th>訂購內容</th><th>應收／實收</th><th>待補／待退</th></tr></thead><tbody>'+g.orders.map(o=>'<tr><td>'+E(o.name)+'<small>'+E(o.phone)+(o.cancelled?'・已取消':'')+'</small></td><td class="items">'+E(o.items.map(i=>i.displayName+'×'+i.quantity).join('、'))+'<small>'+E(o.note||'')+'</small>'+(!o.cancelled?packingList(o.packingLines):'')+'</td><td data-label="應收／實收">'+M(o.amount)+'<form class="inline no-print" data-collect="'+o.id+'" data-revision="'+o.revision+'"><input name="received" type="number" step="1" min="0" value="'+o.received+'" aria-label="'+E(o.name)+'實際已收款"><button>記錄</button></form></td><td data-label="待補／待退">'+M(Math.max(0,o.amount-o.received))+'／'+M(Math.max(0,o.received-o.amount))+'</td></tr>').join('')+'</tbody></table></div>';}
 function fulfillmentForm(g){const today=S.config.today;return '<form id="close-group"><label>取貨方式<select name="delivery"><option value="自取">門市自取</option><option value="宅配">本島冷藏宅配（杯數不限六的倍數）</option></select></label><label>付款安排日<input name="paymentDay" type="date" required min="'+today+'" value="'+today+'"></label><label>取貨／出貨日<input name="day" type="date" required min="'+addDay(today,2)+'"></label><small>門市自取為週二至週六 10:00–18:00，宅配於週二至週五出貨。至少 D+2，依品項備貨天數及開放日期為準。</small><label id="group-slot-label">門市取貨時段<select name="slot">'+Array.from({length:8},(_,i)=>'<option>'+String(i+10)+':00~'+String(i+11)+':00</option>').join('')+'</select></label><div class="fields"><label>收件人<input name="name" value="'+E(g.host.name)+'" required></label><label>收件手機<input name="phone" type="tel" value="'+E(g.host.phone)+'" required></label></div><label id="group-address-label" hidden>完整本島宅配地址<input name="address" maxlength="240"></label><div id="group-shipping-preview" class="notice">門市自取免運費。</div><label><input name="acknowledgeBalances" type="checkbox" required>已核對團員待補／待退金額，並了解由我負責向好酪支付總單。</label><label><input type="checkbox" required>了解結單後團員不能再修改，請好酪確認供貨與日期。</label><button class="wide">確認結單，送好酪核對</button></form>';}
@@ -284,19 +297,23 @@ function previewShipping() {
     const closed = date && (day < 2 || day > (shipping ? 5 : 6) ||
         (S.config.closed || []).some(entry => entry[0] === date && (entry[1] & (shipping ? 2 : 1))));
     fields.day.setCustomValidity(closed ? '所選日期未開放，請改選其他日期。' : '');
-    const base = !quote.cups ? 0 : quote.cups <= 12 ? 130 : quote.cups <= 48 ? 170 : 210;
+    const packed = quote.cups + (quote.cakes || 0);
+    const base = !packed ? 0 : packed <= 12 ? 130 : packed <= 48 ? 170 : 210;
     const discount = quote.raw >= 2000 ? base : quote.raw >= 1200 ? Math.min(50, base) : 0;
     const amount = shipping ? base - discount : 0;
-    const summary = shipping ? '宅配 ' + quote.cups + ' 杯，基本運費 ' + M(base) + '，運費折抵 ' + M(discount) + '，運費實付 ' + M(amount) + '。' : '門市自取免運費。';
+    const summary = shipping ? '宅配 ' + quantityText(quote.cups,quote.cakes) + '，基本運費 ' + M(base) + '，運費折抵 ' + M(discount) + '，運費實付 ' + M(amount) + '。' : '門市自取免運費。';
     document.getElementById('group-shipping-preview').textContent = summary +
         ' 向好酪應付 ' + M(quote.goods + amount) + '。' + (closed ? ' 所選日期未開放。' : '');
 }
 
 app.addEventListener('change', event => {if (event.target.closest('#close-group')) previewShipping();});
 app.addEventListener('submit',event=>{event.preventDefault();const form=event.target;if(form.id==='member-form'&&document.getElementById('gp-member-contact').hidden)return;if(!form.reportValidity())return;task(async()=>{let f=createBody(form);if(form.id==='create'){const token=localStorage.getItem('hpGroupPendingHostToken')||random();localStorage.setItem('hpGroupPendingHostToken',token);const r=await api('groupCreate',{...f,hostToken:token,notify:form.notify.checked});remember('host',r.group.id,token,r.group.title);localStorage.removeItem('hpGroupPendingHostToken');location.hash='host/'+r.group.id+'/'+token;}else if(form.id==='verify'){const r=await api('groupVerifyHost',{groupId:S.group.id,hostToken:S.token,code:f.code});host(r.group);}else if (form.id === 'member-form') {
-    const items = memberItems().map(({id, quantity}) => ({id, quantity}));
+    const selected = memberItems();
+    const issue = HelloPannaPricing.fulfillmentIssue('團購',0,cakeOffer(selected).quantity);
+    if (issue) throw Error(issue);
+    const items = selected.map(({id, quantity}) => ({id, quantity}));
     if (!items.length) throw Error('請至少選購一項商品');
-    const packing = HelloGroupPacking.validate(items, groupCart.boxes);
+    const packing = HelloGroupPacking.validate(cupItems(selected), groupCart.boxes);
     const current = JSON.stringify([f, items, packing]);
     if (form.dataset.lastPayload !== current) form.dataset.requestId = random();
     form.dataset.lastPayload = current;
