@@ -116,6 +116,11 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
         });
       }
       if (!menuData.some(item=>item.category==='cake')) return;
+      const modeLabels={'宅配':'杯裝每 6 杯、蛋糕每 6 片','預約外送':'彰化指定區・蛋糕 1 片起、杯裝 12 杯起'};
+      document.querySelectorAll('#hp-mode-wrap input[name="deliveryMethod"]').forEach(input=>{
+        const description=input.closest('label')?.querySelector('.hp-mode-sub');
+        if(description && modeLabels[input.value])description.textContent=modeLabels[input.value];
+      });
       const filters = document.getElementById('hp-categories');
       const button = document.createElement('button');
       const sample = filters.querySelector('button');
@@ -150,6 +155,11 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     const datesOriginal = hpUpdateDateSettings;
     hpUpdateDateSettings = function(mode) {
       datesOriginal(mode);
+      if (countSlices() && !document.getElementById('pickup-slot-select').value) {
+        const selectedAvailable = hp.selectedDay && hp.dateGroups[hp.selectedDay];
+        const day = selectedAvailable ? hp.selectedDay : Object.keys(hp.dateGroups).sort()[0];
+        if (day && (!selectedAvailable || mode==='delivery')) hpPickDate(day);
+      }
       if (mode!=='scheduled') return;
       const summary=document.getElementById('hp-mode-summary');
       if(summary)summary.textContent='彰化市預約外送｜蛋糕 1 片起、杯裝甜點 12 杯起，實際時段由店家確認。';
