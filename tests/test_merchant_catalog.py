@@ -36,6 +36,10 @@ class MerchantPublicationTests(unittest.TestCase):
         ids = {item.findtext('{http://base.google.com/ns/1.0}id') for item in items}
         for pid in (16, 18, 22, 23, 24):
             self.assertNotIn('HP-' + str(pid), ids)
+        products = json.loads((ROOT / 'assets/merchant-catalog.json').read_text())['products']
+        for product in products:
+            if 'fulfillmentMask' in product and not product['fulfillmentMask'] & 2:
+                self.assertNotIn(product['sku'], ids)
 
     def test_minimum_quantity_is_priced_as_the_purchasable_pack(self):
         products = json.loads((ROOT / 'assets/merchant-catalog.json').read_text())['products']

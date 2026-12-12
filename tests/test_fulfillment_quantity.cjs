@@ -62,3 +62,35 @@ test('visible calendar explanation follows the configured threshold',()=>{
   assert.match(shop,/id="hp-date-legend"/);assert.doesNotMatch(shop,/訂購超過18杯/);
   assert.match(shop,/getFulfillmentLeadTime\(cart\)\.nextDayCupLimit/);
 });
+test('product restrictions update from the catalog without changing pricing or other products',()=>{
+  const pricing=require('../assets/pricing-20261029.js');
+  const source=fs.readFileSync(path.join(root,'assets/product-catalog-20261109.js'),'utf8');
+  const ctx=vm.createContext({HelloPannaPricing:pricing,document:{querySelectorAll:()=>[]}});
+  vm.runInContext(source,ctx);
+  const fields={title:'綠葡萄鮮奶酪',price:65,subtitle:'',description:'',ingredients:'',netWeight:''};
+  const grapes={id:100,name:fields.title,category:'panna',images:['grape.jpg'],leadDays:2,
+    minimumQuantity:12,fulfillmentMask:5,fields};
+  const products=Object.entries(pricing.catalog).filter(([,p])=>!p.bag).map(([id,p])=>({
+    id:Number(id),name:p.name,category:pricing.productCategory(p),images:['dessert.jpg'],leadDays:p.snowflake?2:1}));
+  const snapshot={success:true,version:'WEB_PRODUCT_EDITOR_20261109_1',schema:'WEB_PRODUCT_EDITOR_20261109_2',
+    edits:{},products:[...products,grapes]};
+  const lines=[{id:100,quantity:12},{id:1,quantity:6}];
+  const issue=(mode,items=lines)=>pricing.productFulfillmentIssue(items,mode,{catalog:ctx.webOrderCatalog()});
+  assert.equal(ctx.applyWebProductCatalog(snapshot),true);
+  assert.match(issue('宅配'),/綠葡萄鮮奶酪.*宅配/);
+  assert.equal(issue('自取'),'');
+  assert.equal(issue('預約外送'),'');
+  assert.equal(issue('宅配',[lines[1]]),'');
+  assert.equal(ctx.webProductMinimumQuantity(100),12);
+  assert.equal(pricing.quote(lines,{catalog:ctx.webOrderCatalog(),delivery:'自取'}).raw,1080);
+  assert.equal(ctx.applyWebProductCatalog(snapshot),false);
+  grapes.fulfillmentMask=0;
+  assert.equal(ctx.applyWebProductCatalog(snapshot),true);
+  for(const mode of ['自取','宅配','預約外送']) assert.match(issue(mode),/綠葡萄鮮奶酪/);
+  grapes.fulfillmentMask=7;
+  assert.equal(ctx.applyWebProductCatalog(snapshot),true);
+  assert.equal(issue('宅配'),'');
+  grapes.fulfillmentMask=8;
+  assert.throws(()=>ctx.applyWebProductCatalog(snapshot),/商品資料格式異常/);
+  assert.equal(issue('宅配'),'');
+});

@@ -127,9 +127,12 @@ def normalize(snapshot):
         category = record.get('category')
         minimum = record.get('minimumQuantity', 1)
         lead = record.get('leadDays', 1)
+        limit = {'snowflake': 1, 'coffee': 5}.get(category, 7)
+        mask = record.get('fulfillmentMask', limit)
         if (not title or len(title) > 64 or type(price) is not int or not 1 <= price <= 99999 or
                 category not in CATEGORIES or type(minimum) is not int or not 1 <= minimum <= 999 or
-                type(lead) is not int or not 1 <= lead <= 30):
+                type(lead) is not int or not 1 <= lead <= 30 or
+                type(mask) is not int or mask < 0 or (mask & limit) != mask):
             raise ValueError('Invalid product attributes')
         images = record.get('images', [])
         if not isinstance(images, list) or not 1 <= len(images) <= 8:
@@ -146,8 +149,10 @@ def normalize(snapshot):
             'description': plain(fields.get('description', base.get('desc', ''))),
             'ingredients': plain(fields.get('ingredients', base.get('ingredients', ''))),
             'netWeight': plain(fields.get('netWeight', f"{base['weight']}g／包" if base.get('weight') else '')),
-            'shipping': category in ('panna', 'pudding'),
+            'shipping': category in ('panna', 'pudding') and bool(mask & 2),
         })
+        if mask != limit:
+            result[-1]['fulfillmentMask'] = mask
     expected = {pid for pid in DEFAULTS if pid != 13}
     if not expected.issubset(seen) or not 1 <= len(result) <= 300:
         raise ValueError('Partial public catalog; previous files have been preserved')
@@ -200,6 +205,20 @@ def display_image(path, sizes):
 
 
 def shipping_note(product):
+    if 'fulfillmentMask' in product:
+        mask = product['fulfillmentMask']
+        parts = [label for bit, label in ((1, '門市自取'), (2, '冷藏宅配'), (4, '彰化市指定區域預約外送'))
+                 if mask & bit]
+        note = '提供' + '、'.join(parts) + '。' if parts else '暫停官網訂購。'
+        if mask & 2:
+            note += ('宅配每 6 片一組，可混搭口味。' if product['category'] == 'cake' else
+                     '宅配奶酪與布丁合計需為 6 杯的倍數。')
+        if mask & 4:
+            note += '預約外送需滿 12 杯。'
+        storage = {'panna': '需冷藏保存，保存期限依杯蓋標示。', 'pudding': '需冷藏保存，保存期限依杯蓋標示。',
+                   'cake': '冷藏保存 3 天。', 'snowflake': '常溫保存期限為取貨日起 8–10 天。',
+                   'coffee': '可於購物車選擇冰／熱。'}
+        return note + storage[product['category']]
     if product['category'] == 'cake':
         return '冷藏保存 3 天。自取、預約外送 1 片起，團購與冷藏宅配每 6 片一組，可混搭口味。含蛋糕訂單預設下單後第 2 天起可取貨或出貨。'
     if product['category'] == 'snowflake':
@@ -234,7 +253,7 @@ def page(title, description, path, body, structured=None):
 
 def product_page(product, updated):
     p = product
-    preorder_note = '商品可預訂製作。'
+    preorder_note = '' if p.get('fulfillmentMask') == 0 else '商品可預訂製作。'
     image_tags = ''.join(f'<img {display_image(image, "(max-width:800px) calc(100vw - 36px), 552px")} alt="{escape(p["name"], quote=True)}商品照片{i+1}" width="800" height="1067" decoding="async" {"loading=lazy" if i else "fetchpriority=high"}>' for i, image in enumerate(p['images']))
     if p['category'] == 'gift':
         cta = '/#hp-bundles'
@@ -250,14 +269,17 @@ def product_page(product, updated):
             price_note = '每片售價，口味任選 3 片 100 元。' if p['category'] == 'cake' else f'每{unit}售價。'
     indicators = f'<div class="gallery-controls"><button type="button" data-gallery-prev aria-label="上一張照片">上一張</button><output aria-live="polite">1 / {len(p["images"])}</output><button type="button" data-gallery-next aria-label="下一張照片">下一張</button></div>' if len(p['images']) > 1 else ''
     lead = '取貨日期依各商品備貨天數、店休日與官網開放日期安排；可選日期於購物車確認。'
+    order_button = '' if p.get('fulfillmentMask') == 0 else f'<a class="button primary" href="{cta}">前往選購{escape(p["name"])}</a>'
     body = f'''<p class="breadcrumb"><a href="/products/">商品詳情</a> / {escape(p['name'])}</p>
 <article class="product"><section class="media" aria-label="{escape(p['name'], quote=True)}商品照片"><div class="gallery">{image_tags}</div>{indicators}</section>
 <section class="details"><p class="eyebrow">{escape(CATEGORIES.get(p['category'], '六入禮盒'))}</p><h1>{escape(p['title'])}</h1><p class="price">NT$ {p['price']:,}</p><p>{escape(price_note)}</p>
 <p class="subtitle">{escape(p['subtitle'])}</p><p>{escape(p['description'])}</p><dl><dt>內容與規格</dt><dd>{escape(contents_note(p))}</dd><dt>成分</dt><dd>{escape(p['ingredients'])}</dd><dt>取貨與保存</dt><dd>{escape(shipping_note(p))}</dd><dt>備貨與日期</dt><dd>{escape(lead)}</dd></dl>
-<a class="button primary" href="{cta}">前往選購{escape(p['name'])}</a><p class="fine">{preorder_note}運費、優惠及可取貨日期於購物車確認。</p><p><a href="/delivery.html">配送費用與門檻</a> · <a href="/returns.html">退換貨與退款政策</a> · <a href="/contact.html">聯絡好酪</a></p></section></article>'''
+{order_button}<p class="fine">{preorder_note}運費、優惠及可取貨日期於購物車確認。</p><p><a href="/delivery.html">配送費用與門檻</a> · <a href="/returns.html">退換貨與退款政策</a> · <a href="/contact.html">聯絡好酪</a></p></section></article>'''
     offer = {'@type': 'Offer', 'url': url(p), 'price': str(p['price']), 'priceCurrency': 'TWD',
              'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition',
              'seller': {'@type': 'Organization', 'name': CONFIG['brand']}}
+    if p.get('fulfillmentMask') == 0:
+        offer['availability'] = 'https://schema.org/OutOfStock'
     if p['shipping']:
         offer['hasMerchantReturnPolicy'] = {'@type': 'MerchantReturnPolicy', 'applicableCountry': 'TW',
             'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',

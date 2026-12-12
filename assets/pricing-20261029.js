@@ -19,6 +19,25 @@ var HelloPannaPricing = (function () {
   function productDefinition(name,price,category) {
     return {name:name, price:price, cake:category==='cake', snowflake:category==='snowflake', coffee:category==='coffee', pudding:category==='pudding'};
   }
+  function productFulfillmentLimit(category) {
+    return category === 'snowflake' ? 1 : category === 'coffee' ? 5 : 7;
+  }
+  function productFulfillmentIssue(items, delivery, options) {
+    var mode = {'自取':1,'門市自取':1,'宅配':2,'預約外送':4,'外送':4}[delivery];
+    if (mode !== 1 && mode !== 2 && mode !== 4) return '';
+    options = options || {};
+    var products = options.catalog || catalog, settings = options.productSettings || {};
+    var blocked = (Array.isArray(items) ? items : []).find(function(item) {
+      if (!item || item.isGift === true) return false;
+      var product = products[Number(item.id)];
+      if (!product) return false;
+      var mask = product.fulfillmentMask === undefined ? productFulfillmentLimit(productCategory(product)) : product.fulfillmentMask;
+      return (mask & mode) === 0;
+    });
+    if (!blocked) return '';
+    var id = Number(blocked.id), title = settings[id] && settings[id].title || products[id].name;
+    return '「' + title + '」目前不開放' + ({1:'門市自取',2:'宅配',4:'預約外送'}[mode]) + '。';
+  }
   function minimumQuantityShortfalls(items, options) {
     options = options || {};
     var products = options.catalog || catalog, settings = options.productSettings || {};
@@ -153,6 +172,7 @@ var HelloPannaPricing = (function () {
     return {version:version,items:items,raw:raw,cups:cups,cakes:cake.quantity,cakeGroups:cake.groups,cakeDiscount:cake.discount,coffee:coffee,panna:panna,snowflake:snowflake,snowflakeGroups:snowflakeGroups,snowflakeDiscount:snowflakeDiscount,coffeeCups:coffeeCups,coffeeDiscount:coffeeDiscount,promo:chosen,candidates:candidates,usedPoints:used,discount:cake.discount+snowflakeDiscount+coffeeDiscount+promo+used,shippingBase:shippingBase,shippingDiscount:shippingDiscount,shipping:shipping,freeBags:Math.floor(cups/12),total:Math.max(0,base-promo-used)+shipping};
   }
   return {version:version,catalog:catalog,quote:quote,productCategory:productCategory,productDefinition:productDefinition,
+    productFulfillmentLimit:productFulfillmentLimit, productFulfillmentIssue:productFulfillmentIssue,
     minimumQuantityShortfalls:minimumQuantityShortfalls, cakeOffer:cakeOffer, fulfillmentIssue:fulfillmentIssue,
     groupMinimumMet:groupMinimumMet};
 })();

@@ -1,6 +1,6 @@
 {
-  "contentHash": "9c7d72d6b3fbc842d413981ad49eeb743a57af719bbcf17696b3b30d21ef8475",
-  "updatedAt": "2026-12-10T15:20:13+00:00",
+  "contentHash": "53b735f137936b1b55a9cebd583185e4cc83394078b9947df6c1751c78ffa0cd",
+  "updatedAt": "2026-12-12T16:30:21+00:00",
   "products": [
     {
       "id": 1,
@@ -549,7 +549,8 @@
       "description": "清甜葡萄，滑嫩奶酪 (附 HappyBirthday 小卡)",
       "ingredients": "台灣100%純鮮奶、法國原產鮮奶油、日本製上白糖、德國吉利丁、綠葡萄",
       "netWeight": "100 ml ± 5%",
-      "shipping": true
+      "shipping": false,
+      "fulfillmentMask": 5
     },
     {
       "id": "gift-popular",

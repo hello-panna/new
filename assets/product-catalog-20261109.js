@@ -133,6 +133,18 @@ function webProductMinimumLabel(id) {
   return minimum > 1 ? '每筆 ' + minimum + webProductOrderUnit(id) + '起訂' : '';
 }
 
+function webProductFulfillmentLimit(category) {
+  return HelloPannaPricing.productFulfillmentLimit?.(category) ?? (category === 'snowflake' ? 1 : category === 'coffee' ? 5 : 7);
+}
+
+function webProductFulfillmentLabel(id) {
+  const product = webOrderCatalog()[id];
+  const mask = product?.fulfillmentMask;
+  if (mask === undefined || mask === webProductFulfillmentLimit(HelloPannaPricing.productCategory(product))) return '';
+  return [[1,'門市自取'],[2,'宅配'],[4,'預約外送']].filter(([bit]) => mask & bit)
+    .map(([,label]) => label).join('／') || '暫停官網訂購';
+}
+
 function readProductFields(fields, complete = false) {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) throw new Error('商品資料格式異常');
   if (complete && ['price', ...Object.keys(WEB_PRODUCT_TEXT_LIMITS)].some(key => fields[key] === undefined)) {
@@ -166,11 +178,15 @@ function applyWebProductCatalog(snapshot) {
   }
   for (const record of snapshot.products) {
     const minimumQuantity = record?.minimumQuantity === undefined ? 1 : record.minimumQuantity;
+    const fulfillmentLimit = webProductFulfillmentLimit(record?.category);
+    const fulfillmentMask = record?.fulfillmentMask === undefined ? fulfillmentLimit : record.fulfillmentMask;
     if (!record || !Number.isSafeInteger(record.id) || record.id < 1 || products[record.id] ||
         typeof record.name !== 'string' || !record.name ||
         !Object.prototype.hasOwnProperty.call(WEB_PRODUCT_CATEGORIES,record.category) ||
         !Number.isSafeInteger(record.leadDays) || record.leadDays < (record.category === 'snowflake' ? 2 : 1) ||
         record.leadDays > 30 || !Number.isSafeInteger(minimumQuantity) || minimumQuantity < 1 || minimumQuantity > 999 ||
+        !Number.isSafeInteger(fulfillmentMask) || fulfillmentMask < 0 || fulfillmentMask > 7 ||
+        (fulfillmentMask & fulfillmentLimit) !== fulfillmentMask ||
         !Array.isArray(record.images) || record.images.length < 1 || record.images.length > 8) {
       throw new Error('商品資料格式異常，請重新整理');
     }
@@ -187,8 +203,8 @@ function applyWebProductCatalog(snapshot) {
       settings[id] = readProductFields(record.fields,true);
       catalog[id] = HelloPannaPricing.productDefinition(name,settings[id].price,category);
     }
-    if (minimumQuantity > 1) catalog[id] = {...catalog[id], minimumQuantity};
-    products[id] = {id,name,category,images,leadDays,minimumQuantity,custom:!base};
+    catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask};
+    products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask,custom:!base};
   }
   if (Object.keys(defaults).some(id => !defaults[id].bag && !products[id])) throw new Error('商品資料不完整');
   const changed = JSON.stringify(products) !== JSON.stringify(webCatalogProducts) ||
