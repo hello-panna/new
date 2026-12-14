@@ -237,14 +237,15 @@ def contents_note(product):
     return text
 
 
-def page(title, description, path, body, structured=None):
+def page(title, description, path, body, structured=None, *, brand='Hello 好酪'):
+    page_title = escape(f'{title}｜{brand}')
     data = '' if structured is None else '<script type="application/ld+json">' + json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c') + '</script>'
     social_image = structured.get('image', [ORIGIN + '/logo.jpg'])[0] if structured else ORIGIN + '/logo.jpg'
     return f'''<!doctype html>
 <html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}｜Hello 好酪</title><meta name="description" content="{escape(description, quote=True)}">
+<title>{page_title}</title><meta name="description" content="{escape(description, quote=True)}">
 <meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{ORIGIN}{path}">
-<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="{escape(title, quote=True)}｜Hello 好酪"><meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:url" content="{ORIGIN}{path}">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="{page_title}"><meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:url" content="{ORIGIN}{path}">
 <meta property="og:image" content="{escape(social_image, quote=True)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/product-pages.css">{data}<script defer src="/assets/product-pages.js"></script><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-52WFLDZL"></script><script defer src="/assets/merchant-tracking-20261123.js?v=2"></script></head>
 <body><header><a class="brand" href="/">Hello 好酪</a><nav aria-label="主要選單"><a href="/products/">商品詳情</a><a href="/delivery.html">配送說明</a><a href="/store.html">彰化門市</a><a href="/contact.html">聯絡好酪</a><a href="/#menu-list">線上訂購</a></nav></header>
@@ -270,10 +271,26 @@ def product_page(product, updated):
     indicators = f'<div class="gallery-controls"><button type="button" data-gallery-prev aria-label="上一張照片">上一張</button><output aria-live="polite">1 / {len(p["images"])}</output><button type="button" data-gallery-next aria-label="下一張照片">下一張</button></div>' if len(p['images']) > 1 else ''
     lead = '取貨日期依各商品備貨天數、店休日與官網開放日期安排；可選日期於購物車確認。'
     order_button = '' if p.get('fulfillmentMask') == 0 else f'<a class="button primary" href="{cta}">前往選購{escape(p["name"])}</a>'
+    shipping = shipping_note(p)
+    meta_title = p['title']
+    meta_brand = 'Hello 好酪'
+    meta_description = f"{p['title']} NT$ {p['price']:,}。{p['description']} {shipping}"
+    shipping_label, shipping_details = '取貨與保存', shipping
+    if p['id'] == 100 and p.get('fulfillmentMask') == 5:
+        bundle = f" {p['quantity']} 杯組" if p['quantity'] > 1 else ''
+        meta_title = f"{p['name']}{bundle}｜彰化自取・預約外送"
+        meta_brand = 'hello 好酪'
+        pickup = '可選彰化門市自取或指定區域預約外送。'
+        price_note += pickup
+        price_summary = f"每杯 NT${p['unitPrice']:,}"
+        if p['quantity'] > 1:
+            price_summary += f"，{p['quantity']} 杯 NT${p['price']:,}"
+        meta_description = f"{p['name']}{price_summary}。{pickup}"
+        shipping_label, shipping_details = '保存方式', '需冷藏保存，保存期限依杯蓋標示。'
     body = f'''<p class="breadcrumb"><a href="/products/">商品詳情</a> / {escape(p['name'])}</p>
 <article class="product"><section class="media" aria-label="{escape(p['name'], quote=True)}商品照片"><div class="gallery">{image_tags}</div>{indicators}</section>
 <section class="details"><p class="eyebrow">{escape(CATEGORIES.get(p['category'], '六入禮盒'))}</p><h1>{escape(p['title'])}</h1><p class="price">NT$ {p['price']:,}</p><p>{escape(price_note)}</p>
-<p class="subtitle">{escape(p['subtitle'])}</p><p>{escape(p['description'])}</p><dl><dt>內容與規格</dt><dd>{escape(contents_note(p))}</dd><dt>成分</dt><dd>{escape(p['ingredients'])}</dd><dt>取貨與保存</dt><dd>{escape(shipping_note(p))}</dd><dt>備貨與日期</dt><dd>{escape(lead)}</dd></dl>
+<p class="subtitle">{escape(p['subtitle'])}</p><p>{escape(p['description'])}</p><dl><dt>內容與規格</dt><dd>{escape(contents_note(p))}</dd><dt>成分</dt><dd>{escape(p['ingredients'])}</dd><dt>{shipping_label}</dt><dd>{escape(shipping_details)}</dd><dt>備貨與日期</dt><dd>{escape(lead)}</dd></dl>
 {order_button}<p class="fine">{preorder_note}運費、優惠及可取貨日期於購物車確認。</p><p><a href="/delivery.html">配送費用與門檻</a> · <a href="/returns.html">退換貨與退款政策</a> · <a href="/contact.html">聯絡好酪</a></p></section></article>'''
     offer = {'@type': 'Offer', 'url': url(p), 'price': str(p['price']), 'priceCurrency': 'TWD',
              'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition',
@@ -285,12 +302,12 @@ def product_page(product, updated):
             'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',
             'merchantReturnLink': ORIGIN + '/returns.html'}
     structured = {'@context': 'https://schema.org', '@type': 'Product' if p['shipping'] else 'MenuItem', '@id': url(p) + '#product',
-                  'name': p['title'], 'description': p['description'] + ' ' + shipping_note(p),
+                  'name': p['title'], 'description': p['description'] + ' ' + shipping,
                   'sku': p['sku'], 'brand': {'@type': 'Brand', 'name': CONFIG['brand']},
                   'image': [ORIGIN + '/' + i for i in p['images']], 'offers': offer,
                   'additionalProperty': [{'@type': 'PropertyValue', 'name': '內容規格', 'value': contents_note(p)},
                                          {'@type': 'PropertyValue', 'name': '成分', 'value': p['ingredients']}]}
-    return page(p['title'], f"{p['title']} NT$ {p['price']:,}。{p['description']} {shipping_note(p)}", '/products/' + p['slug'] + '.html', body, structured)
+    return page(meta_title, meta_description, '/products/' + p['slug'] + '.html', body, structured, brand=meta_brand)
 
 
 def catalog_page(products):
