@@ -15,9 +15,9 @@ test('the seasonal wedge stays separate from regular strawberry, shipping and th
   const base=Object.entries(pricing.catalog).filter(([,p])=>!p.bag).map(([id,p])=>({
     id:Number(id),name:p.name,category:pricing.productCategory(p),images:['base.jpg'],leadDays:p.snowflake?2:1
   }));
-  const name='蜜漬草莓鮮奶酪', days=['2026-12-24','2026-12-25'];
+  const name='蜜漬草莓鮮奶酪', days=['2026-12-25','2026-12-26'];
   const product={id:32,name,category:'panna',images:['assets/seasonal/strawberry-panna-202612.jpg'],
-    fulfillmentDates:days,fulfillmentMask:5,boxable:false,leadDays:1,
+    fulfillmentDates:days,scheduledDates:['2026-12-25'],fulfillmentMask:5,boxable:false,leadDays:1,
     fields:{title:name,price:90,ingredients:'新鮮草莓',netWeight:'',subtitle:'',description:''}};
   const snapshot={success:true,version:'WEB_PRODUCT_EDITOR_20261109_1',schema:'WEB_PRODUCT_EDITOR_20261109_2',
     edits:{},products:[...base,product]};
@@ -30,11 +30,15 @@ test('the seasonal wedge stays separate from regular strawberry, shipping and th
   assert.match(pricing.productFulfillmentIssue(ctx.cart,'宅配',{catalog}),/蜜漬草莓/);
   for(const mode of ['自取','預約外送']) assert.equal(pricing.productFulfillmentIssue(ctx.cart,mode,{catalog}),'');
   const now=new Date('2026-12-19T04:00:00Z');
-  for(const day of ['2026-12-23',...days,'2026-12-26']) {
+  for(const day of ['2026-12-24',...days,'2026-12-27']) {
     assert.equal(ctx.isFulfillmentLeadDateValid(ctx.cart,day,now),days.includes(day));
   }
   assert.equal(ctx.isFulfillmentDateClosed('pickup','2026/12/25'),true);
   assert.equal(ctx.isFulfillmentDateClosed('scheduled','2026/12/25'),false);
+  assert.equal(ctx.isFulfillmentDateClosed('scheduled','2026/12/26'),true);
+  assert.equal(ctx.isFulfillmentDateClosed('pickup','2026/12/26'),false);
+  assert.equal(ctx.isFulfillmentDateClosed('scheduled','2026/12/24'),true);
+  assert.equal(ctx.isFulfillmentDateClosed('delivery','2026/12/25'),true);
   assert.equal(ctx.isFulfillmentLeadDateValid(ctx.cart.slice(1),'2026/12/23',now),true);
   for(const invalid of [{fulfillmentMask:7},{boxable:true},{fulfillmentDates:[]}]) {
     assert.throws(()=>ctx.applyWebProductCatalog({...snapshot,products:[...base,{...product,...invalid}]}));

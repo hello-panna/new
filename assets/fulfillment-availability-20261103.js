@@ -4,15 +4,17 @@ const fulfillmentAvailability={loaded:false,revision:0,closed:{'2026-11-17':7},p
 function fulfillmentModeBit(mode){return ({pickup:1,delivery:2,scheduled:4,'自取':1,'宅配':2,'預約外送':4})[mode]||0;}
 function fulfillmentDateKey(value){const m=String(value||'').match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?=\s|T|$)/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):'';}
 function fulfillmentToday(now=new Date()){const parts=new Date(now.getTime()+8*3600000).toISOString().slice(0,10).split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2],12);}
-function hpAllowedProductDate(items,value){
+function hpAllowedProductDate(items,value,mode){
   const day=fulfillmentDateKey(value),catalog=webOrderCatalog();
   return (items||[]).every(item=>{
-    const dates=catalog[item?.id]?.fulfillmentDates;
+    const product = catalog[item?.id];
+    if (product?.fulfillmentDates && mode && !(product.fulfillmentMask & fulfillmentModeBit(mode))) return false;
+    const dates=fulfillmentModeBit(mode)===4 && product?.scheduledDates ? product.scheduledDates : product?.fulfillmentDates;
     return !dates || dates.includes(day);
   });
 }
 function isFulfillmentDateClosed(mode,date){
-  if (date && typeof cart!=='undefined' && !hpAllowedProductDate(cart,date)) return true;
+  if (date && typeof cart!=='undefined' && !hpAllowedProductDate(cart,date,mode)) return true;
   const key=fulfillmentDateKey(date),bit=fulfillmentModeBit(mode);return !!(key&&bit&&(fulfillmentAvailability.closed[key]&bit));}
 function getFulfillmentLeadTime(items){
   const catalog=webOrderCatalog();let cups=0,productDays=1,names=[];

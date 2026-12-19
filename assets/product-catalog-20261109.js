@@ -28,7 +28,7 @@ function sendOrderServiceRequest(payload) {
     }
     const nonce = createCheckoutNonce();
     const request = {...payload, clientVersion: ONLINE_CHECKOUT_FRONTEND_VERSION};
-    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = true;
+    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = 'dec25';
     return new Promise((resolve, reject) => {
         const frame = document.createElement('iframe');
         frame.name = 'hp_checkout_' + nonce;
@@ -175,7 +175,7 @@ function hpIsBoxableCup(item) {
 function hpCartBoxableCups() {
   return cart.filter(hpIsBoxableCup).reduce((n,item) => n + item.quantity, 0);
 }
-const HP_BERRY_NOTE = '2026/12/24、12/25 限定・單獨包裝，不入六入盒';
+const HP_BERRY_NOTE = '2026/12/25 可自取或外送，12/26 僅限自取。單獨包裝，不入六入盒';
 function applyWebProductCatalog(snapshot) {
   if (!snapshot || snapshot.success !== true || snapshot.version !== WEB_PRODUCT_VERSION ||
       snapshot.schema !== WEB_PRODUCT_SCHEMA || !Array.isArray(snapshot.products) ||
@@ -213,7 +213,8 @@ function applyWebProductCatalog(snapshot) {
     } else {
       if (hpIsSeasonalBerry(record)) {
         if (category !== 'panna' || record.boxable !== false || (fulfillmentMask & ~5) ||
-            JSON.stringify(record.fulfillmentDates) !== '["2026-12-24","2026-12-25"]') {
+            JSON.stringify(record.scheduledDates) !== '["2026-12-25"]' ||
+            JSON.stringify(record.fulfillmentDates) !== '["2026-12-25","2026-12-26"]') {
           throw new Error('季節限定商品設定異常，請重新整理');
         }
       } else if (id < 100 && !(id >= 27 && id <= 31 && category === 'cake')) throw new Error('商品編號格式異常');
@@ -221,7 +222,7 @@ function applyWebProductCatalog(snapshot) {
       catalog[id] = HelloPannaPricing.productDefinition(name,settings[id].price,category);
     }
     catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask};
-    if (hpIsSeasonalBerry(record)) catalog[id] = {...catalog[id], boxable:false, fulfillmentDates:record.fulfillmentDates.slice()};
+    if (hpIsSeasonalBerry(record)) catalog[id] = {...catalog[id], boxable:false, fulfillmentDates:record.fulfillmentDates.slice(), scheduledDates:record.scheduledDates.slice()};
     products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask,custom:!base};
   }
   if (Object.keys(defaults).some(id => !defaults[id].bag && !products[id])) throw new Error('商品資料不完整');

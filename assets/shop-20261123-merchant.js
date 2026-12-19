@@ -337,7 +337,7 @@ function hpCartHtml(q){
   if(hpMode()==='宅配'&&q.raw<2000){const target=q.raw<1200?1200:2000;content+='<div class="hp-cart-progress">再買 '+hpMoney(target-q.raw)+'，'+(target===1200?'運費可折50元':'即可享宅配免運')+'。<progress max="'+target+'" value="'+q.raw+'"></progress>'+(q.raw===1980&&!hpProductFulfillmentIssue([{id:21}])&&menuData.find(p=>p.id===21).price===60&&cart.filter(p=>p.price===55&&isDessertItem(p)).reduce((a,p)=>a+p.quantity,0)>=4?'<button class="hp-link-btn" onclick="hpUpgradeDialog()">選4杯升級抹茶烤布丁，剛好達免運</button>':'')+'</div>';}
   if(q.cups&&q.cups%12)content+='<div class="hp-cart-extra" style="margin:12px 0">再挑'+(12-q.cups%12)+'杯甜點，多送一只保冷袋。</div>';
   const boxedCups = hpCartBoxableCups();
-  if (cart.some(hpIsSeasonalBerry)) content+='<div class="hp-cart-progress">蜜漬草莓鮮奶酪限 12/24、12/25 自取或預約外送，單獨包裝。可入盒的其他口味共 '+boxedCups+' 杯。</div>';
+  if (cart.some(hpIsSeasonalBerry)) content+='<div class="hp-cart-progress">蜜漬草莓鮮奶酪 12/25 可自取或預約外送，12/26 僅限自取。單獨包裝。可入盒的其他口味共 '+boxedCups+' 杯。</div>';
   if(boxedCups>=6&&!shippingIssue&&window.HelloPannaOrderSelection){
     content+='<div class="hp-cart-progress"><span>'+(completedBoxes.length?'已自訂 '+completedBoxes.length+' 盒':'裝盒方式由好酪安排')+'</span> <button type="button" class="hp-link-btn" onclick="openBoxingModal()">自訂每盒口味</button></div>';
   }
@@ -389,7 +389,7 @@ function hpUpdateDateSettings(mode){
     legend.textContent='淡色日期目前未開放；'+rule+'，部分菜色依較長備貨天數開放。含雪花酥的整筆訂單僅限門市取貨。';
   }
   if(cart.some(isSnowflakeItem)){hpEnsureSnowflakePickup();mode='pickup';}
-  if (legend && cart.some(hpIsSeasonalBerry)) legend.textContent = '含蜜漬草莓鮮奶酪的訂單限 2026/12/24、12/25 自取或預約外送，仍須符合備貨天數及開放時段。';
+  if (legend && cart.some(hpIsSeasonalBerry)) legend.textContent = hpMode()==='預約外送' ? '含蜜漬草莓鮮奶酪的訂單僅限 2026/12/25 預約外送。12/26 僅限自取。' : '蜜漬草莓鮮奶酪自取日為 2026/12/25、12/26，預約外送僅限 12/25。';
   const previous=hpId('pickup-slot-select').value;hpOldDateSettings(mode);hpId('pickup-slot-select').hidden=true;
   const groups={};[...hpId('pickup-slot-select').options].filter(o=>o.value).forEach(o=>{const key=o.value.slice(0,10);(groups[key]||(groups[key]=[])).push({value:o.value,label:o.textContent});});hp.dateGroups=groups;if(hp.selectedDay&&!groups[hp.selectedDay])hp.selectedDay='';
   const dates=Object.keys(groups);if(!hp.calendarMonth||!dates.some(d=>d.slice(0,7)===hp.calendarMonth))hp.calendarMonth=(hpId('pickup-slot-select').value||dates[0]||'').slice(0,7);
