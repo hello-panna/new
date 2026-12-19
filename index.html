@@ -455,7 +455,7 @@
 </script>
 
     <!-- 首屏使用裝置字型，不必等待下載中文字型。 -->
-    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment">
+    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment&season=20261219">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18531924540"></script>
     <script>
@@ -1527,7 +1527,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         </div>
     </div>
 
-    <script src="assets/product-catalog-20261109.js?v=20261213-product-fulfillment"></script>
+    <script src="assets/product-catalog-20261109.js?v=20261213-product-fulfillment&season=20261219"></script>
     <script>
         // ==========================================
         // 1. 核心設定變數與商品陣列
@@ -2462,7 +2462,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             // === 加入客製化裝盒按鈕 ===
             
             // === 加入客製化裝盒按鈕 ===
-            let pannaCottaTotal = cart.reduce((sum, item) => isDessertItem(item) ? sum + item.quantity : sum, 0);
+            let pannaCottaTotal = cart.reduce((sum, item) => hpIsBoxableCup(item) ? sum + item.quantity : sum, 0);
             if (pannaCottaTotal >= 6) {
                 let boxedCups = completedBoxes.reduce((sum, box) => sum + 6, 0);
                 let unboxedNum = pannaCottaTotal - boxedCups;
@@ -2515,7 +2515,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         // 開啟裝盒介面
         function openBoxingModal() {
             if (getSelectedDeliveryMode() === '宅配') {
-                const cups = cart.filter(isDessertItem).reduce((total, item) => total + item.quantity, 0);
+                const cups = cart.filter(hpIsBoxableCup).reduce((total, item) => total + item.quantity, 0);
                 const shippingIssue = hpShippingBoxIssue(cups);
                 if (shippingIssue) { alert(shippingIssue); return; }
             }
@@ -2533,7 +2533,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             let counts = {};
             // 裝盒只載入奶酪、烤布丁
             cart.forEach(item => {
-                if (isDessertItem(item)) counts[item.id] = { name: item.name, qty: item.quantity };
+                if (hpIsBoxableCup(item)) counts[item.id] = { name: item.name, qty: item.quantity };
             });
             // 扣除已經封裝的
             completedBoxes.forEach(box => {
@@ -2642,7 +2642,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         // 增減目前盒子內的商品
         function modifyCurrentBox(id, delta) {
             const product = cart.find(item => item.id == id);
-            if (!product || !isDessertItem(product)) return;
+            if (!product || !hpIsBoxableCup(product)) return;
             let unboxed = getUnboxedCounts();
             let currentCupsInBox = currentBoxBuilding.reduce((sum, item) => sum + item.qty, 0);
             
@@ -2665,7 +2665,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         // 儲存當前盒子
         function saveCurrentBox() {
             const currentCupsInBox = currentBoxBuilding.reduce((sum, item) => sum + item.qty, 0);
-            if (currentCupsInBox !== 6 || currentBoxBuilding.some(item => !isDessertItem(item))) return;
+            if (currentCupsInBox !== 6 || currentBoxBuilding.some(item => !hpIsBoxableCup(item))) return;
             
             completedBoxes.push({
                 label: String.fromCharCode(65 + completedBoxes.length),
@@ -2707,7 +2707,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
             // 先把 currentBoxBuilding 退回
             if(currentBoxBuilding.length > 0) {
                 currentBoxBuilding.forEach(item => {
-                    if (!isDessertItem(item)) return;
+                    if (!hpIsBoxableCup(item)) return;
                     for(let i=0; i<item.qty; i++) flatArray.push({id: item.id, name: item.name});
                 });
                 currentBoxBuilding = [];
@@ -3662,6 +3662,6 @@ document.addEventListener('DOMContentLoaded', () => {
 }, {once: true});
 </script>
 <script defer src="assets/pricing-20261029.js?v=20261213-product-fulfillment"></script>
-<script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1"></script>
-<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
+<script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1&season=20261219"></script>
+<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment&season=20261219"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
 </html>

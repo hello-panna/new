@@ -44,6 +44,7 @@ function hpFood(item) {
     return (weight ? '淨重 ' + hpEsc(weight) + '・' : '') + '常溫保存';
   }
   if (item.id === 13) return '可重複使用・另計件數';
+  if (hpIsSeasonalBerry(item)) return '葷食・含乳・不提供宅配';
   if (webCatalogProducts[item.id]?.custom) return WEB_PRODUCT_CATEGORIES[item.category];
   if (isPuddingItem(item)) return '蛋奶素・含蛋、乳';
   if (isCoffeeItem(item)) return item.id === 18 ? '12oz・含乳' : '12oz・黑咖啡';
@@ -53,7 +54,7 @@ function hpProductSubline(item) {
   const subtitle = webProductSettings[item.id]?.subtitle;
   const weight = isSnowflakeItem(item) ? '' : hpProductWeight(item);
   const minimum = webProductMinimumLabel(item.id);
-  const fulfillment = webProductFulfillmentLabel(item.id);
+  const fulfillment = [hpIsSeasonalBerry(item) ? HP_BERRY_NOTE : '', webProductFulfillmentLabel(item.id)].filter(Boolean).join('｜');
   return (subtitle ? '<p class="hp-product-subtitle">' + hpEsc(subtitle) + '</p>' : '') +
     (weight ? '<p class="hp-product-subtitle">淨重 ' + hpEsc(weight) + '</p>' : '') +
     (minimum ? '<p class="hp-product-subtitle">' + hpEsc(minimum) + '</p>' : '') +
@@ -154,7 +155,7 @@ function hpRenderBundles() {
     {name:'茶香六入', sub:'伯爵、十薰茉綠、抹茶各2杯', ids:[7,10,4], action:'tea', note:'三種茶香，一次品嚐'},
     {name:'自由搭配六入', sub:'奶酪與布丁都能混搭', ids:[20,14,21], action:'custom', note:'依口味計價'}
   ];
-  const lowestDessertPrice = Math.min(...menuData.filter(isDessertItem).map(product => product.price));
+  const lowestDessertPrice = Math.min(...menuData.filter(hpIsBoxableCup).map(product => product.price));
   hpId('hp-bundles').innerHTML = definitions.map(bundle => {
     const issue = bundle.action === 'custom' ? '' : hpProductFulfillmentIssue(bundle.ids.map(id => ({id})));
     const price = bundle.action === 'custom' ? lowestDessertPrice * 6 :
@@ -183,7 +184,7 @@ function hpRenderBundles() {
 }
 
 function hpAddBundle(kind){
-  if(kind==='custom'){hp.category='dessert';renderMenu();hpId('hp-menu-title').scrollIntoView({behavior:'smooth'});hpToast('挑選6杯，奶酪與布丁都可以混搭');return;}
+  if(kind==='custom'){hp.category='boxable';renderMenu();hpId('hp-menu-title').scrollIntoView({behavior:'smooth'});hpToast('請選 6 杯可入盒的奶酪或布丁。');return;}
   const ids=kind==='tea'?[7,10,4]:[1,2,7];
   const issue = hpProductFulfillmentIssue(ids.map(id => ({id})));
   if (issue) { hpToast(issue); return; }
@@ -243,8 +244,9 @@ function hpMinimumQuantityNotice() {
 
 function hpRenderMenu(){
   const cats=[['all','全部'],['popular','人氣'],['dessert','鮮奶酪'],['pudding','烤布丁'],['coffee','咖啡'],['snowflake','雪花酥'],['bag','保冷袋']];
+  if (hp.category==='boxable') cats.push(['boxable','可搭配六入盒']);
   hpId('hp-categories').innerHTML=cats.map(([k,v])=>'<button type="button" role="tab" aria-selected="'+(hp.category===k)+'" onclick="hpCategory(\''+k+'\')">'+v+'</button>').join('');
-  const selected=menuData.filter(p=>hp.category==='all'||(hp.category==='popular'&&(window.HelloPannaOrderSelection?.rank(p.id)||[1,2,7].includes(p.id)))||(hp.category==='dessert'&&isPannaCottaItem(p))||(hp.category==='pudding'&&isPuddingItem(p))||(hp.category==='coffee'&&isCoffeeItem(p))||(hp.category==='snowflake'&&isSnowflakeItem(p))||(hp.category==='bag'&&p.id===13));
+  const selected=menuData.filter(p=>(hp.category==='boxable'&&hpIsBoxableCup(p))||hp.category==='all'||(hp.category==='popular'&&(window.HelloPannaOrderSelection?.rank(p.id)||[1,2,7].includes(p.id)))||(hp.category==='dessert'&&isPannaCottaItem(p))||(hp.category==='pudding'&&isPuddingItem(p))||(hp.category==='coffee'&&isCoffeeItem(p))||(hp.category==='snowflake'&&isSnowflakeItem(p))||(hp.category==='bag'&&p.id===13));
   hpId('hp-menu-title').textContent=hp.category==='all'?'挑選喜歡的口味':cats.find(x=>x[0]===hp.category)[1];
   hpId('hp-snow-note').hidden=!['all','snowflake'].includes(hp.category);
   hpId('menu-list').innerHTML=selected.map(p=>{
@@ -293,7 +295,7 @@ function hpAddProduct(id){
     (isSnowflakeItem(p) ? '，含雪花酥的整筆訂單僅限門市取貨' : ''));
 }
 function hpReconcileBoxes(){
-  const remaining={};cart.filter(isDessertItem).forEach(i=>remaining[i.id]=(remaining[i.id]||0)+i.quantity);
+  const remaining={};cart.filter(hpIsBoxableCup).forEach(i=>remaining[i.id]=(remaining[i.id]||0)+i.quantity);
   const kept=[];let removed=0;
   completedBoxes.forEach(box=>{const need={};box.items.forEach(i=>need[i.id]=(need[i.id]||0)+i.qty);if(Object.keys(need).every(id=>(remaining[id]||0)>=need[id])){Object.keys(need).forEach(id=>remaining[id]-=need[id]);kept.push(box);}else removed++;});
   completedBoxes=kept.map((box,index)=>({...box,label:window.HelloPannaOrderSelection?.boxLabel(index)||String.fromCharCode(65+index)}));
@@ -334,10 +336,12 @@ function hpCartHtml(q){
   if(hpMode()==='預約外送'&&q.cups<12)content+='<div class="hp-cart-progress">預約外送12杯起，目前還差'+(12-q.cups)+'杯。</div>';
   if(hpMode()==='宅配'&&q.raw<2000){const target=q.raw<1200?1200:2000;content+='<div class="hp-cart-progress">再買 '+hpMoney(target-q.raw)+'，'+(target===1200?'運費可折50元':'即可享宅配免運')+'。<progress max="'+target+'" value="'+q.raw+'"></progress>'+(q.raw===1980&&!hpProductFulfillmentIssue([{id:21}])&&menuData.find(p=>p.id===21).price===60&&cart.filter(p=>p.price===55&&isDessertItem(p)).reduce((a,p)=>a+p.quantity,0)>=4?'<button class="hp-link-btn" onclick="hpUpgradeDialog()">選4杯升級抹茶烤布丁，剛好達免運</button>':'')+'</div>';}
   if(q.cups&&q.cups%12)content+='<div class="hp-cart-extra" style="margin:12px 0">再挑'+(12-q.cups%12)+'杯甜點，多送一只保冷袋。</div>';
-  if(q.cups>=6&&!shippingIssue&&window.HelloPannaOrderSelection){
+  const boxedCups = hpCartBoxableCups();
+  if (cart.some(hpIsSeasonalBerry)) content+='<div class="hp-cart-progress">蜜漬草莓鮮奶酪限 12/24、12/25 自取或預約外送，單獨包裝。可入盒的其他口味共 '+boxedCups+' 杯。</div>';
+  if(boxedCups>=6&&!shippingIssue&&window.HelloPannaOrderSelection){
     content+='<div class="hp-cart-progress"><span>'+(completedBoxes.length?'已自訂 '+completedBoxes.length+' 盒':'裝盒方式由好酪安排')+'</span> <button type="button" class="hp-link-btn" onclick="openBoxingModal()">自訂每盒口味</button></div>';
   }
-  content+='<div class="hp-subtle" style="margin:16px 0">'+hpQuantitySummary(q)+(q.cups?'。未指定杯數由好酪安排裝盒。':'')+'</div>'+(q.snowflake?'<p class="hp-snow-note">雪花酥常溫保存期限：取貨日起8-10天。外包裝袋顏色隨機搭配不指定。含雪花酥的整筆訂單僅限門市取貨。</p>':'')+hpTotalsHtml(q);
+  content+='<div class="hp-subtle" style="margin:16px 0">'+hpQuantitySummary(q)+(boxedCups?'。可入盒商品未指定時，由好酪安排裝盒。':'')+'</div>'+(q.snowflake?'<p class="hp-snow-note">雪花酥常溫保存期限：取貨日起8-10天。外包裝袋顏色隨機搭配不指定。含雪花酥的整筆訂單僅限門市取貨。</p>':'')+hpTotalsHtml(q);
   return content;
 }
 function hpRenderCart(){
@@ -385,6 +389,7 @@ function hpUpdateDateSettings(mode){
     legend.textContent='淡色日期目前未開放；'+rule+'，部分菜色依較長備貨天數開放。含雪花酥的整筆訂單僅限門市取貨。';
   }
   if(cart.some(isSnowflakeItem)){hpEnsureSnowflakePickup();mode='pickup';}
+  if (legend && cart.some(hpIsSeasonalBerry)) legend.textContent = '含蜜漬草莓鮮奶酪的訂單限 2026/12/24、12/25 自取或預約外送，仍須符合備貨天數及開放時段。';
   const previous=hpId('pickup-slot-select').value;hpOldDateSettings(mode);hpId('pickup-slot-select').hidden=true;
   const groups={};[...hpId('pickup-slot-select').options].filter(o=>o.value).forEach(o=>{const key=o.value.slice(0,10);(groups[key]||(groups[key]=[])).push({value:o.value,label:o.textContent});});hp.dateGroups=groups;if(hp.selectedDay&&!groups[hp.selectedDay])hp.selectedDay='';
   const dates=Object.keys(groups);if(!hp.calendarMonth||!dates.some(d=>d.slice(0,7)===hp.calendarMonth))hp.calendarMonth=(hpId('pickup-slot-select').value||dates[0]||'').slice(0,7);
@@ -468,7 +473,7 @@ function hpSyncShopCatalog() {
     id:product.id, name:product.name, category:product.category, desc:'',
     ingredients:webProductSettings[product.id].ingredients
   }));
-  const products = [...fixed, ...custom];
+  const products = [...custom.filter(hpIsSeasonalBerry), ...fixed, ...custom.filter(p=>!hpIsSeasonalBerry(p))];
   const catalog = webOrderCatalog();
   for (const item of products) {
     const record = webCatalogProducts[item.id];
@@ -498,6 +503,7 @@ function hpSyncShopCatalog() {
 function hpRestoreCartLine(line) {
   const product = menuData.find(item => item.id === line.id);
   if (!product || (isCoffeeItem(product) && !['冰','熱'].includes(line.temperature))) return;
+  if (hpIsSeasonalBerry(product) && hpProductFulfillmentIssue([product])) return;
   hpAddRaw(line.id,line.quantity,line.temperature);
 }
 
@@ -584,6 +590,13 @@ function hpRenderReview(q){
   if(q.snowflake)hpId('hp-review-items').innerHTML+='<p class="hp-snow-note">雪花酥 '+q.snowflake+'包｜常溫保存期限：取貨日起8-10天。外包裝袋顏色隨機搭配不指定。含雪花酥的整筆訂單僅限門市取貨。</p>';
   if(q.freeBags)hpId('hp-review-items').innerHTML+='<div class="hp-gift-row">滿額贈保冷袋 '+q.freeBags+'只</div>';
   hpId('hp-box-summary').textContent=completedBoxes.length?'已設定 '+completedBoxes.length+'盒，其餘由店家安排。':'目前由店家安排混裝。';
+  const packingSummary = hpId('hp-box-summary');
+  const packingSection = packingSummary.closest('details');
+  if (packingSection) {
+    packingSection.hidden = !hpCartBoxableCups();
+    packingSection.querySelector('button').hidden = hpCartBoxableCups() < 6;
+  }
+  if (cart.some(hpIsSeasonalBerry)) hpId('hp-review-items').innerHTML+='<p class="hp-subtle">蜜漬草莓鮮奶酪單獨包裝，不計入六入盒。</p>';
   const addr=hpMode()==='宅配'?hpId('cust-city').value+hpId('cust-addr-detail').value.trim():hpMode()==='預約外送'?'彰化市'+hpId('scheduled-delivery-village').value+hpId('scheduled-delivery-address-detail').value.trim():'彰化市中正路一段403號';
   hpId('hp-review-fulfillment').innerHTML='<dl class="hp-review-kv"><dt>取貨方式</dt><dd>'+hpEsc(hpMode())+'</dd><dt>'+(hpMode()==='宅配'?'出貨日期':'日期時段')+'</dt><dd>'+hpEsc(hpId('pickup-slot-select').value||'尚未選擇')+'</dd><dt>訂購人</dt><dd>'+hpEsc(hpId('cust-name').value)+'<br>'+hpEsc(hpId('cust-phone').value)+'</dd>'+(hpMode()!=='自取'?'<dt>收件人</dt><dd>'+hpEsc(hpId('rcpt-name').value)+'・'+hpEsc(hpId('rcpt-phone').value)+'</dd>':'')+'<dt>地址</dt><dd>'+hpEsc(addr)+'</dd></dl>'+(hpMode()==='預約外送'?'<p class="hp-quiet">所選為希望送達時段，實際時間由好酪確認。</p>':'')+(hpId('cust-remarks').value?'<p class="hp-subtle">備註：'+hpEsc(hpId('cust-remarks').value)+'</p>':'');
   hpId('hp-review-totals').innerHTML=hpTotalsHtml(q);
@@ -661,7 +674,7 @@ function hpRestoreDraft() {
       (Array.isArray(draft.items) ? draft.items : []).forEach(line => {
         if (!line || !Number.isSafeInteger(line.id) || !Number.isInteger(line.quantity) || line.quantity<1 || line.quantity>999) return;
         if (menuData.some(product => product.id === line.id)) hpRestoreCartLine(line);
-        else if (line.id>=100) hp.pendingCatalogItems.push(line);
+        else if (line.id>=100 || hpIsSeasonalBerry(line)) hp.pendingCatalogItems.push(line);
       });
       completedBoxes = Array.isArray(draft.boxes) ? draft.boxes : [];
       currentBoxBuilding = [];
@@ -680,6 +693,7 @@ function hpBuildOrder(){
   if(delivery==='宅配')uiAddress=hpId('cust-city').value+hpId('cust-addr-detail').value.trim();
   if(delivery==='預約外送'){uiAddress='彰化市'+hpId('scheduled-delivery-village').value+hpId('scheduled-delivery-address-detail').value.trim();scheduled={city:'彰化市',village:hpId('scheduled-delivery-village').value,addressDetail:hpId('scheduled-delivery-address-detail').value.trim(),address:uiAddress,recipientName:rcptName,recipientPhone:rcptPhone,detailsConfirmed:true,scheduleAdjustmentAccepted:true};}
   if(uiAddress)address='收件人：'+rcptName+' ('+rcptPhone+') / 地址：'+uiAddress;
+  if (cart.some(hpIsSeasonalBerry)) hpReconcileBoxes();
   if(completedBoxes.length)remarks+='\n[裝盒分配明細]\n'+completedBoxes.map(b=>b.label+'盒'+(b.note?'（'+b.note+'）':'')+'：'+b.items.map(i=>i.name+'×'+i.qty).join('、')).join('\n');
   const orderData={manualCouponCode:hp.manualCouponCode,uxVersion:HelloPannaPricing.version,items:q.items,originalTotal:q.raw,discountPoints:q.usedPoints,otherDiscount:q.discount-q.usedPoints,paymentMethod:payment,receivedAmount:q.total,changeAmount:0,phone,email,name,delivery,address,date:hpId('pickup-slot-select').value,shippingFee:q.shipping,finalTotal:q.total,remarks,totalCups:q.cups,couponCode:q.promo?.code||'',receiptCouponCode:q.promo?.receiptCouponCode||'',rewardId:''};if(scheduled)orderData.scheduledDelivery=scheduled;
   const requestId=getOnlineOrderRequestId(JSON.stringify([name,phone,email.toLowerCase(),q.usedPoints,orderData]));
@@ -765,7 +779,7 @@ async function hpCopyReceipt(){if(!hp.receipt)return;const r=hp.receipt,text='He
 function hpStartNewOrder(){hp.pendingCatalogItems=[];hp.pendingRestoreDate='';cart=[];completedBoxes=[];currentBoxBuilding=[];usedPoints=0;memberMaxPoints=0;hpClearManualCoupon(false);orderSubmissionInProgress=false;hpId('receipt-view').style.display='none';hpId('shop-view').style.display='block';hpId('hp-mode-wrap').hidden=false;hpId('checkout-bottom-bar').style.display='flex';hpChanged();hpGoToStep(1);}
 function hpShowAtmInfo(info){hpShowDialog('<h2>原訂單ATM轉帳資訊</h2><dl class="hp-review-kv"><dt>銀行代碼</dt><dd>'+hpEsc(info.bankCode)+'</dd><dt>虛擬帳號</dt><dd>'+hpEsc(info.account)+'</dd><dt>繳款期限</dt><dd>'+hpEsc(info.expiresAt)+'</dd></dl><p class="hp-subtle">取號完成尚未付款，請依訂單金額於期限內轉帳。</p><button class="action-btn" style="width:100%" onclick="hpCloseDialog()">我知道了</button>','ATM轉帳帳號');}
 function hpOpenSharedBoxing() {
-  const items = cart.filter(isDessertItem).map(item => ({...item, displayName: hpProductTitle(item)}));
+  const items = cart.filter(hpIsBoxableCup).map(item => ({...item, displayName: hpProductTitle(item)}));
   const cups = items.reduce((sum, item) => sum + item.quantity, 0);
   const shippingIssue = hpMode() === '宅配' ? hpShippingBoxIssue(cups) : '';
   if (shippingIssue) {

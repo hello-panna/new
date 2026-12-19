@@ -4,7 +4,16 @@ const fulfillmentAvailability={loaded:false,revision:0,closed:{'2026-11-17':7},p
 function fulfillmentModeBit(mode){return ({pickup:1,delivery:2,scheduled:4,'自取':1,'宅配':2,'預約外送':4})[mode]||0;}
 function fulfillmentDateKey(value){const m=String(value||'').match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?=\s|T|$)/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):'';}
 function fulfillmentToday(now=new Date()){const parts=new Date(now.getTime()+8*3600000).toISOString().slice(0,10).split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2],12);}
-function isFulfillmentDateClosed(mode,date){const key=fulfillmentDateKey(date),bit=fulfillmentModeBit(mode);return !!(key&&bit&&(fulfillmentAvailability.closed[key]&bit));}
+function hpAllowedProductDate(items,value){
+  const day=fulfillmentDateKey(value),catalog=webOrderCatalog();
+  return (items||[]).every(item=>{
+    const dates=catalog[item?.id]?.fulfillmentDates;
+    return !dates || dates.includes(day);
+  });
+}
+function isFulfillmentDateClosed(mode,date){
+  if (date && typeof cart!=='undefined' && !hpAllowedProductDate(cart,date)) return true;
+  const key=fulfillmentDateKey(date),bit=fulfillmentModeBit(mode);return !!(key&&bit&&(fulfillmentAvailability.closed[key]&bit));}
 function getFulfillmentLeadTime(items){
   const catalog=webOrderCatalog();let cups=0,productDays=1,names=[];
   (Array.isArray(items)?items:[]).forEach(item=>{
@@ -22,7 +31,7 @@ function isFulfillmentLeadDateValid(items,value,now=new Date()){
   if(!fulfillmentAvailability.loaded)return false;
   const key=fulfillmentDateKey(value),day=new Date(key+'T00:00:00Z');if(!key||!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==key)return false;
   const today=new Date(now.getTime()+8*3600000).toISOString().slice(0,10),ahead=(day.getTime()-new Date(today+'T00:00:00Z').getTime())/86400000,lead=getFulfillmentLeadTime(items).days;
-  return ahead>=lead&&ahead<lead+60;
+  return ahead>=lead&&ahead<lead+60&&hpAllowedProductDate(items,key);
 }
 function applyFulfillmentAvailability(data){
   if(!data||data.success!==true||data.version!=='FULFILLMENT_DATES_20261103_1'||!Number.isSafeInteger(data.revision)||data.revision<0||!Array.isArray(data.closed)||data.closed.length>400)throw new Error('取貨日期設定尚未同步，請稍後再試');
