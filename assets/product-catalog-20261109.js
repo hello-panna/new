@@ -28,7 +28,7 @@ function sendOrderServiceRequest(payload) {
     }
     const nonce = createCheckoutNonce();
     const request = {...payload, clientVersion: ONLINE_CHECKOUT_FRONTEND_VERSION};
-    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = 'dec25';
+    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = 'dec25-pickup';
     return new Promise((resolve, reject) => {
         const frame = document.createElement('iframe');
         frame.name = 'hp_checkout_' + nonce;
@@ -141,6 +141,7 @@ function webProductFulfillmentLimit(category) {
 function webProductFulfillmentLabel(id) {
   const product = webOrderCatalog()[id];
   const mask = product?.fulfillmentMask;
+  if (hpIsSeasonalBerry({id}) && mask === 1) return HP_BERRY_PICKUP + '。單獨包裝，不列入六入盒。';
   if (mask === undefined || mask === webProductFulfillmentLimit(HelloPannaPricing.productCategory(product))) return '';
   return [[1,'門市自取'],[2,'宅配'],[4,'預約外送']].filter(([bit]) => mask & bit)
     .map(([,label]) => label).join('／') || '暫停官網訂購';
@@ -175,7 +176,7 @@ function hpIsBoxableCup(item) {
 function hpCartBoxableCups() {
   return cart.filter(hpIsBoxableCup).reduce((n,item) => n + item.quantity, 0);
 }
-const HP_BERRY_NOTE = '2026/12/25 可自取或外送，12/26 僅限自取。單獨包裝，不入六入盒';
+const HP_BERRY_PICKUP = '僅限 12/25（五）、12/26（六）門市自取';
 function applyWebProductCatalog(snapshot) {
   if (!snapshot || snapshot.success !== true || snapshot.version !== WEB_PRODUCT_VERSION ||
       snapshot.schema !== WEB_PRODUCT_SCHEMA || !Array.isArray(snapshot.products) ||
@@ -212,8 +213,8 @@ function applyWebProductCatalog(snapshot) {
       }
     } else {
       if (hpIsSeasonalBerry(record)) {
-        if (category !== 'panna' || record.boxable !== false || (fulfillmentMask & ~5) ||
-            JSON.stringify(record.scheduledDates) !== '["2026-12-25"]' ||
+        if (category !== 'panna' || record.boxable !== false || (fulfillmentMask & ~1) ||
+            !Array.isArray(record.scheduledDates) || record.scheduledDates.length !== 0 ||
             JSON.stringify(record.fulfillmentDates) !== '["2026-12-25","2026-12-26"]') {
           throw new Error('季節限定商品設定異常，請重新整理');
         }
@@ -414,7 +415,7 @@ function startPublicProductCatalog() {
         nodes.minimum.textContent = webProductMinimumLabel(id);
         nodes.subtitle.textContent = edits.subtitle ?? original.subtitle;
         if (hpIsSeasonalBerry(product)) {
-          nodes.subtitle.textContent = [nodes.subtitle.textContent, HP_BERRY_NOTE, webProductFulfillmentLabel(id)].filter(Boolean).join('｜');
+          nodes.subtitle.textContent = [nodes.subtitle.textContent, webProductFulfillmentLabel(id)].filter(Boolean).join('｜');
           nodes.link.hidden = !product.fulfillmentMask;
         }
         nodes.netWeight.textContent = edits.netWeight === undefined ? original.netWeight :
