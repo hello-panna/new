@@ -1,6 +1,6 @@
 {
-  "contentHash": "53b735f137936b1b55a9cebd583185e4cc83394078b9947df6c1751c78ffa0cd",
-  "updatedAt": "2026-12-12T16:30:21+00:00",
+  "contentHash": "a82539950f246e9f9914b93ce8a94a6946af70b9458e5791d2f28253abe9934b",
+  "updatedAt": "2026-12-23T06:11:40+00:00",
   "products": [
     {
       "id": 1,
@@ -381,7 +381,8 @@
       "description": "淨重155g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "美國蔓越莓果乾、奇福餅、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "155g ± 5% /包",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 23,
@@ -402,7 +403,8 @@
       "description": "淨重155g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "唐寧伯爵紅茶、奇福餅、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "155g ± 5% /包",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 24,
@@ -423,7 +425,8 @@
       "description": "淨重135g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "OREO餅乾、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "135g ± 5% /包",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 27,
@@ -444,7 +447,8 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、香草籽醬",
       "netWeight": "",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 28,
@@ -465,7 +469,8 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、法芙娜可可粉",
       "netWeight": "",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 29,
@@ -486,7 +491,8 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "",
       "netWeight": "",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 30,
@@ -507,7 +513,8 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、台灣薌園芝麻粉",
       "netWeight": "",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 31,
@@ -528,7 +535,8 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、紅烏龍茶粉",
       "netWeight": "",
-      "shipping": false
+      "shipping": false,
+      "fulfillmentMask": 0
     },
     {
       "id": 100,
