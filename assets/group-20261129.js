@@ -53,10 +53,17 @@ function memberPhotoPath(path) {
     return E(String(path).split('/').map(encodeURIComponent).join('/'));
 }
 
+function memberQuantityLimit(product) {
+    if (!product.salePaused) return undefined;
+    return !S.order?.cancelled ? (S.order?.items.find(item => item.id === product.id)?.quantity || 0) : 0;
+}
+
 function memberProductButton(product) {
     const title = product.title || product.name;
     const quantity = groupCart.quantities.get(product.id);
-    if (quantity) return HelloPannaOrderSelection.quantity(product.id, quantity, title);
+    if (quantity) return (product.salePaused ? '<small>停售</small>' : '') +
+        HelloPannaOrderSelection.quantity(product.id, quantity, title, memberQuantityLimit(product));
+    if (product.salePaused) return '<button class="wide" type="button" disabled>停售</button>';
     const minimum = product.minimumQuantity || 1;
     return `<button class="wide" type="button" data-member-add="${product.id}" aria-label="加入${E(title)}購物車">＋ ${minimum > 1 ? '加入 ' + minimum + (product.category==='cake'?' 片':' 杯') : '加入購物車'}</button>`;
 }
@@ -147,7 +154,7 @@ function updateMemberCart() {
         items.map(item => HelloPannaOrderSelection.cartLine({
             image: `<img src="${memberPhotoPath(item.images?.[0] || 'logo.jpg')}" alt="${E(item.displayName)}" width="50" height="50">`,
             title: item.displayName, unit: item.category==='cake'?'片':'杯', price: item.price, subtotal: M(item.quantity * item.price),
-            control: HelloPannaOrderSelection.quantity(item.id, item.quantity, item.displayName)
+            control: HelloPannaOrderSelection.quantity(item.id, item.quantity, item.displayName, memberQuantityLimit(item))
         })).join('') + (cups >= 6 && S.config.packingVersion === 1 ? `<section class="gp-cart-packing"><div><strong>裝盒方式</strong><small id="gp-member-box-caption">${groupCart.boxes.length ? '已自訂 ' + groupCart.boxes.length + ' 盒' : '由好酪安排'}</small></div><button type="button" class="secondary" data-member-packing>自訂每盒口味</button></section>` : '') +
         cakeDiscountLine(offer) + `<div class="money total"><span>付給團主</span><span>${M(value)}</span></div>` : '<p>購物車還空著，先挑喜歡的口味吧。</p>';
     updateMemberReview(items);
@@ -160,6 +167,11 @@ function setMemberQuantity(id, value, typing, control) {
     const input = control?.querySelector('input');
     if (!product || !Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(quantity * product.price)) {
         say('請輸入有效數量');
+        if (input) input.value = previous;
+        return;
+    }
+    if (product.salePaused && quantity > memberQuantityLimit(product)) {
+        say('「' + (product.title || product.name) + '」目前已停售。');
         if (input) input.value = previous;
         return;
     }

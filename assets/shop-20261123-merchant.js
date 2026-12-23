@@ -32,6 +32,9 @@ function hpProductWeight(item) {
   return webProductSettings[item.id]?.netWeight ?? (isSnowflakeItem(item) ? item.weight + 'g／包' : '');
 }
 function hpProductFulfillmentIssue(items, mode = hpMode()) {
+  if (items.length && !hp.preview && !fulfillmentAvailability.loaded) return '正在確認商品供應狀態，請稍候。';
+  const paused = items.find(item => item && item.isGift !== true && webCatalogProducts[item.id]?.salePaused);
+  if (paused) return '「' + (webProductSettings[paused.id]?.title || webCatalogProducts[paused.id].name) + '」目前已停售。';
   return HelloPannaPricing.productFulfillmentIssue(items,mode,{catalog:webOrderCatalog(),productSettings:webProductSettings});
 }
 function hpProductAddIssue(product) {
@@ -54,7 +57,7 @@ function hpProductSubline(item) {
   const subtitle = webProductSettings[item.id]?.subtitle;
   const weight = isSnowflakeItem(item) ? '' : hpProductWeight(item);
   const minimum = webProductMinimumLabel(item.id);
-  const fulfillment = webProductFulfillmentLabel(item.id);
+  const fulfillment = webCatalogProducts[item.id]?.salePaused ? '' : webProductFulfillmentLabel(item.id);
   return (subtitle ? '<p class="hp-product-subtitle">' + hpEsc(subtitle) + '</p>' : '') +
     (weight ? '<p class="hp-product-subtitle">淨重 ' + hpEsc(weight) + '</p>' : '') +
     (minimum ? '<p class="hp-product-subtitle">' + hpEsc(minimum) + '</p>' : '') +
@@ -196,7 +199,7 @@ function hpAddCombo(id,temp){
   if (issue) { hpCloseDialog(); hpToast(issue); return; }
   hpAddRaw(1,1);hpAddRaw(id,1,temp);hpChanged();hpCloseDialog();hpToast('已加入奶酪與'+temp+'咖啡，優惠自動計算');
 }
-function hpAddRaw(id,quantity,temp){const p=menuData.find(x=>x.id===Number(id));if(!p)return;if(isCoffeeItem(p)&&hpMode()==='宅配')return;const item=cart.find(x=>x.id===p.id&&(!isCoffeeItem(p)||x.temperature===temp));if(item)item.quantity=Math.min(999,item.quantity+quantity);else cart.push({...p,name:p.name+(isCoffeeItem(p)?'（'+temp+'）':''),temperature:temp||'',quantity});if(hp.initialized&&!hp.preview){try{if(typeof fbq==='function')fbq('track','AddToCart',{content_name:p.name,value:p.price*quantity,currency:'TWD'});}catch(ignore){}}}
+function hpAddRaw(id,quantity,temp){const p=menuData.find(x=>x.id===Number(id));if(!p||webCatalogProducts[p.id]?.salePaused)return;if(isCoffeeItem(p)&&hpMode()==='宅配')return;const item=cart.find(x=>x.id===p.id&&(!isCoffeeItem(p)||x.temperature===temp));if(item)item.quantity=Math.min(999,item.quantity+quantity);else cart.push({...p,name:p.name+(isCoffeeItem(p)?'（'+temp+'）':''),temperature:temp||'',quantity});if(hp.initialized&&!hp.preview){try{if(typeof fbq==='function')fbq('track','AddToCart',{content_name:p.name,value:p.price*quantity,currency:'TWD'});}catch(ignore){}}}
 
 function hpQuantitySummary(q){return [q.cups?'奶酪／布丁 '+q.cups+'杯':'',q.snowflake?'雪花酥 '+q.snowflake+'包':'',q.coffee?'咖啡 '+q.coffee+'杯':''].filter(Boolean).join('・')||'選購商品';}
 function hpEnsurePickupOnly(){
@@ -259,7 +262,9 @@ function hpRenderMenu(){
     const q=idx>=0?cart[idx].quantity:0;
     const quantityToAdd = q ? 1 : hpProductQuantityToAdd(p.id);
     const addLabel = quantityToAdd > 1 ? '加入 ' + quantityToAdd + webProductOrderUnit(p.id) : '加入購物車';
-    let action=blocked?'<button class="add-btn" disabled title="'+hpEsc(blocked)+'">此方式暫不供應</button>':coffee&&!temp?'<button class="add-btn" disabled>請先選冰／熱</button>':q?hpQtyHtml(idx,q,hpProductTitle(p)):'<button class="add-btn" onclick="hpAddProduct('+p.id+')">＋ '+addLabel+'</button>';
+    const blockedLabel = webCatalogProducts[p.id]?.salePaused ? '停售' :
+      !hp.preview && !fulfillmentAvailability.loaded ? '確認供應中' : '此方式暫不供應';
+    const action=blocked?'<button class="add-btn" disabled title="'+hpEsc(blocked)+'">'+blockedLabel+'</button>':coffee&&!temp?'<button class="add-btn" disabled>請先選冰／熱</button>':q?hpQtyHtml(idx,q,hpProductTitle(p)):'<button class="add-btn" onclick="hpAddProduct('+p.id+')">＋ '+addLabel+'</button>';
     return '<article class="menu-item" id="menu-item-'+p.id+'">'+hpProductMedia(p,'menu')+'<div class="hp-product-title"><h3 class="menu-name">'+hpEsc(hpProductTitle(p))+'</h3><div class="menu-price">$'+p.price+'</div></div>'+hpProductSubline(p)+'<div class="hp-food-note">'+hpFood(p)+'</div><button class="hp-detail-link" onclick="hpProductDetails('+p.id+')">口味介紹・完整成分</button>'+(coffee?'<div class="hp-temperature" role="group" aria-label="'+hpEsc(hpProductTitle(p))+'溫度">'+['冰','熱'].map(t=>'<button aria-pressed="'+(temp===t)+'" onclick="selectCoffeeTemperature('+p.id+',\''+t+'\')" '+(blocked?'disabled':'')+'>'+t+'</button>').join('')+'</div>':'')+action+'</article>';
   }).join('');
 }
@@ -491,19 +496,22 @@ function hpSyncShopCatalog() {
   }
   menuData.splice(0,menuData.length,...products);
   const byId = new Map(products.map(product => [product.id,product]));
+  const isPaused = item => webCatalogProducts[item.id]?.salePaused;
+  const pending = hp.pendingCatalogItems || [];
+  const removedPaused = cart.some(isPaused) || pending.some(isPaused);
   const cartLength = cart.length;
-  cart = cart.filter(item => byId.has(item.id));
+  cart = cart.filter(item => byId.has(item.id) && !isPaused(item));
   for (const item of cart) {
     const product = byId.get(item.id);
     item.price = product.price;
     item.image = product.image;
     item.images = product.images;
   }
-  const pending = hp.pendingCatalogItems || [];
   hp.pendingCatalogItems = [];
   pending.forEach(hpRestoreCartLine);
   if (cart.some(hpIsSeasonalBerry)) hpEnsurePickupOnly();
   if (pending.length || cartLength !== cart.length) hpReconcileBoxes();
+  return removedPaused;
 }
 
 function hpRestoreCartLine(line) {
@@ -519,14 +527,19 @@ function hpAvailabilityUpdated(change = {}) {
   const previous = select.value;
   if (change.catalogChanged) {
     const previousPrices = hpCartPriceSignature();
-    hpSyncShopCatalog();
+    const removedPaused = hpSyncShopCatalog();
     hpRenderBundles();
     renderMenu();
     renderCart();
     if (change.firstLoad && /^#menu-item-\d+$/.test(location.hash || '')) {
       hpId(location.hash.slice(1))?.scrollIntoView({block:'start'});
     }
-    if (currentStep === 3 && previousPrices !== hpCartPriceSignature()) {
+    if (removedPaused) {
+      const message = '購物車中的停售商品已移除。';
+      hpToast(message);
+      hpSaveDraft();
+      if (currentStep === 3) hpId('hp-submit-error').textContent = message + '請確認剩餘品項與金額。';
+    } else if (currentStep === 3 && previousPrices !== hpCartPriceSignature()) {
       hpId('hp-submit-error').textContent = '商品價格已更新，請確認購物車的新金額。';
     }
   } else {
@@ -725,7 +738,9 @@ async function hpSubmit(){
   const reviewedPrices = hpCartPriceSignature();
   if (!await hpConfirmLatestDates() || orderSubmissionInProgress) return;
   if (reviewedPrices !== hpCartPriceSignature()) {
-    hpId('hp-submit-error').textContent = '商品價格已更新，請確認新金額後，再按一次確認訂單。';
+    if (!hpId('hp-submit-error').textContent) {
+      hpId('hp-submit-error').textContent = '購物車已更新，請確認品項與金額後，再按一次確認訂單。';
+    }
     return;
   }
   if (!hpValidateCart() || !hpValidateDetails()) return;
@@ -742,7 +757,7 @@ async function hpSubmit(){
     else if(q.total===0)await hpRefreshPayment();
   }catch(error){
     if(confirmed){hpId('hp-result-status-note').textContent='訂單已成立，付款頁尚未開啟，可按下方繼續付款。';}
-    else{if(error.knownFailure&&/商品價格已更新|每筆至少訂購|目前不開放/.test(error.message))await refreshFulfillmentAvailability(true);
+    else{if(error.knownFailure&&/商品價格已更新|每筆至少訂購|目前不開放|目前已停售/.test(error.message))await refreshFulfillmentAvailability(true);
       hpId('hp-submit-error').textContent=error.message+(error.knownFailure?'':'。請先查詢訂單，確認原訂單是否成立。');if(!error.knownFailure){hpId('hp-submit-error').innerHTML=hpEsc(hpId('hp-submit-error').textContent)+' <button class="hp-link-btn" onclick="openOrderQuery()">查詢原訂單</button>';}}
   }finally{hpId('loading-overlay').style.display='none';if(!confirmed&&!orderSubmissionInProgress)hpId('btn-next').disabled=false;}
 }

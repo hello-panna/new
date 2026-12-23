@@ -455,7 +455,7 @@
 </script>
 
     <!-- 首屏使用裝置字型，不必等待下載中文字型。 -->
-    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment&season=20261219-pickup">
+    <link rel="preload" as="script" href="assets/shop-20261123-merchant.js?v=20261223-product-status&season=20261219-pickup">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18531924540"></script>
     <script>
@@ -1528,7 +1528,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
         </div>
     </div>
 
-    <script src="assets/product-catalog-20261109.js?v=20261213-product-fulfillment&season=20261219-pickup"></script>
+    <script src="assets/product-catalog-20261109.js?v=20261223-product-status&season=20261219-pickup"></script>
     <script>
         // ==========================================
         // 1. 核心設定變數與商品陣列
@@ -1943,7 +1943,7 @@ html.hp-pending #checkout-bottom-bar { display:none; }
 
         function addToCart(id) {
             const product = menuData.find(p => p.id === id);
-            if (!product) return;
+            if (!product || !fulfillmentAvailability.loaded || webCatalogProducts[id]?.salePaused) return;
             if (isCoffeeItem(product) && getSelectedDeliveryMode() === 'delivery') {
                 alert('咖啡不提供宅配，請改選自取或預約外送。');
                 return;
@@ -3664,5 +3664,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="assets/pricing-20261029.js?v=20261213-product-fulfillment"></script>
 <script defer src="assets/fulfillment-availability-20261103.js?v=20261127-quantity-lead-v1&season=20261219-pickup"></script>
-<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261213-product-fulfillment&season=20261219-pickup"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
+<link rel="stylesheet" href="assets/order-selection-20261129.css"><script defer src="assets/group-packing-20261129.js?v=2"></script><script defer src="assets/order-selection-20261129.js?v=2"></script><script defer src="assets/shop-20261123-merchant.js?v=20261223-product-status&season=20261219-pickup"></script><script defer src="assets/storefront-release-20261129.js"></script></body>
 </html>

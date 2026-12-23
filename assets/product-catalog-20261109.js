@@ -191,6 +191,7 @@ function applyWebProductCatalog(snapshot) {
   }
   for (const record of snapshot.products) {
     const minimumQuantity = record?.minimumQuantity === undefined ? 1 : record.minimumQuantity;
+    const salePaused = record?.salePaused === undefined ? false : record.salePaused;
     const fulfillmentLimit = webProductFulfillmentLimit(record?.category);
     const fulfillmentMask = record?.fulfillmentMask === undefined ? fulfillmentLimit : record.fulfillmentMask;
     if (!record || !Number.isSafeInteger(record.id) || record.id < 1 || products[record.id] ||
@@ -198,7 +199,7 @@ function applyWebProductCatalog(snapshot) {
         !Object.prototype.hasOwnProperty.call(WEB_PRODUCT_CATEGORIES,record.category) ||
         !Number.isSafeInteger(record.leadDays) || record.leadDays < (record.category === 'snowflake' ? 2 : 1) ||
         record.leadDays > 30 || !Number.isSafeInteger(minimumQuantity) || minimumQuantity < 1 || minimumQuantity > 999 ||
-        !Number.isSafeInteger(fulfillmentMask) || fulfillmentMask < 0 || fulfillmentMask > 7 ||
+        typeof salePaused !== 'boolean' || !Number.isSafeInteger(fulfillmentMask) || fulfillmentMask < 0 || fulfillmentMask > 7 ||
         (fulfillmentMask & fulfillmentLimit) !== fulfillmentMask ||
         !Array.isArray(record.images) || record.images.length < 1 || record.images.length > 8) {
       throw new Error('商品資料格式異常，請重新整理');
@@ -222,9 +223,10 @@ function applyWebProductCatalog(snapshot) {
       settings[id] = readProductFields(record.fields,true);
       catalog[id] = HelloPannaPricing.productDefinition(name,settings[id].price,category);
     }
-    catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask};
+    const availableMask = salePaused ? 0 : fulfillmentMask;
+    catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask:availableMask};
     if (hpIsSeasonalBerry(record)) catalog[id] = {...catalog[id], boxable:false, fulfillmentDates:record.fulfillmentDates.slice(), scheduledDates:record.scheduledDates.slice()};
-    products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask,custom:!base};
+    products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask:availableMask,salePaused,custom:!base};
   }
   if (Object.keys(defaults).some(id => !defaults[id].bag && !products[id])) throw new Error('商品資料不完整');
   const changed = JSON.stringify(products) !== JSON.stringify(webCatalogProducts) ||
@@ -412,11 +414,11 @@ function startPublicProductCatalog() {
         nodes.title.textContent = edits.title ?? original.title;
         nodes.price.textContent = edits.price === undefined ? original.price :
           'NT$ ' + edits.price.toLocaleString('zh-TW') + ('／' + webProductOrderUnit(id));
-        nodes.minimum.textContent = webProductMinimumLabel(id);
+        nodes.minimum.textContent = product.salePaused ? '停售' : webProductMinimumLabel(id);
+        nodes.link.hidden = product.salePaused || (hpIsSeasonalBerry(product) && !product.fulfillmentMask);
         nodes.subtitle.textContent = edits.subtitle ?? original.subtitle;
-        if (hpIsSeasonalBerry(product)) {
+        if (hpIsSeasonalBerry(product) && !product.salePaused) {
           nodes.subtitle.textContent = [nodes.subtitle.textContent, webProductFulfillmentLabel(id)].filter(Boolean).join('｜');
-          nodes.link.hidden = !product.fulfillmentMask;
         }
         nodes.netWeight.textContent = edits.netWeight === undefined ? original.netWeight :
           (edits.netWeight ? '淨重 ' + edits.netWeight : '');
