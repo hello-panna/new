@@ -1,6 +1,6 @@
 {
-  "contentHash": "a82539950f246e9f9914b93ce8a94a6946af70b9458e5791d2f28253abe9934b",
-  "updatedAt": "2026-12-23T06:11:40+00:00",
+  "contentHash": "b6621096cf53e8c0ec9b40ca5bcf3bac0d49966950e5e9b3552417ee5dc0f1db",
+  "updatedAt": "2026-12-25T18:47:25+00:00",
   "products": [
     {
       "id": 1,
@@ -558,7 +558,7 @@
       "ingredients": "台灣100%純鮮奶、法國原產鮮奶油、日本製上白糖、德國吉利丁、綠葡萄",
       "netWeight": "100 ml ± 5%",
       "shipping": false,
-      "fulfillmentMask": 5
+      "fulfillmentMask": 0
     },
     {
       "id": "gift-popular",
