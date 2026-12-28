@@ -1,6 +1,6 @@
 {
-  "contentHash": "4e777776ea24bc00bd69dc7457ecddd4fdd93bdea44957dba18061b1482f077d",
-  "updatedAt": "2026-12-26T06:07:49+00:00",
+  "contentHash": "84177452cc37a4ed241a578acb392675089f611f69dbf941258445d25aa1fad1",
+  "updatedAt": "2026-12-28T22:37:44+00:00",
   "products": [
     {
       "id": 1,
@@ -447,8 +447,7 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、香草籽醬",
       "netWeight": "",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 28,
@@ -469,8 +468,7 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、法芙娜可可粉",
       "netWeight": "",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 29,
@@ -491,8 +489,7 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "",
       "netWeight": "",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 30,
@@ -513,8 +510,7 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、台灣薌園芝麻粉",
       "netWeight": "",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 31,
@@ -535,8 +531,7 @@
       "description": "單片玻璃紙包裝，冷藏保存期限 3 天。",
       "ingredients": "新鮮雞蛋、鮮乳、日本上白糖、低筋麵粉、油、紅烏龍茶粉",
       "netWeight": "",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 100,
