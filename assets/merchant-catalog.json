@@ -1,6 +1,6 @@
 {
-  "contentHash": "84177452cc37a4ed241a578acb392675089f611f69dbf941258445d25aa1fad1",
-  "updatedAt": "2026-12-28T22:37:44+00:00",
+  "contentHash": "ad7f562abd66a110f25bba3b5ea0bbeac26a549d2f82ba862cefd170aafd36e6",
+  "updatedAt": "2026-12-29T07:19:53+00:00",
   "products": [
     {
       "id": 1,
@@ -381,8 +381,7 @@
       "description": "淨重155g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "美國蔓越莓果乾、奇福餅、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "155g ± 5% /包",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 23,
@@ -403,8 +402,7 @@
       "description": "淨重155g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "唐寧伯爵紅茶、奇福餅、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "155g ± 5% /包",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 24,
@@ -425,8 +423,7 @@
       "description": "淨重135g／包。任選三包組合價450元。 常溫保存期限：取貨日起8-10天。 外包裝袋顏色隨機搭配不指定。 含雪花酥的整筆訂單僅限門市取貨。",
       "ingredients": "OREO餅乾、棉花糖、紐西蘭特級奶粉、法國無鹽奶油",
       "netWeight": "135g ± 5% /包",
-      "shipping": false,
-      "fulfillmentMask": 0
+      "shipping": false
     },
     {
       "id": 27,
