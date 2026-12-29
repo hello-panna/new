@@ -28,7 +28,7 @@ function sendOrderServiceRequest(payload) {
     }
     const nonce = createCheckoutNonce();
     const request = {...payload, clientVersion: ONLINE_CHECKOUT_FRONTEND_VERSION};
-    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = 'dec25-pickup';
+    if (['getWebProductCatalog','getFulfillmentAvailability'].includes(payload.action)) request.seasonalCatalog = 'jan01-pickup';
     return new Promise((resolve, reject) => {
         const frame = document.createElement('iframe');
         frame.name = 'hp_checkout_' + nonce;
@@ -142,8 +142,11 @@ function webProductFulfillmentLabel(id) {
   const product = webOrderCatalog()[id];
   const mask = product?.fulfillmentMask;
   if (hpIsSeasonalBerry({id}) && mask === 1) return HP_BERRY_PICKUP + '。單獨包裝，不列入六入盒。';
-  if (mask === undefined || mask === webProductFulfillmentLimit(HelloPannaPricing.productCategory(product))) return '';
-  return [[1,'門市自取'],[2,'宅配'],[4,'預約外送']].filter(([bit]) => mask & bit)
+  const pickupDays = product?.pickupWeekdays;
+  if (mask === undefined || (!pickupDays && mask === webProductFulfillmentLimit(HelloPannaPricing.productCategory(product)))) return '';
+  const labels = ['週日','週一','週二','週三','週四','週五','週六'];
+  const pickupLabel = pickupDays ? pickupDays.map(day => '每' + labels[day]).join('、') + '門市自取' : '門市自取';
+  return [[1,pickupLabel],[2,'宅配'],[4,'預約外送']].filter(([bit]) => mask & bit)
     .map(([,label]) => label).join('／') || '暫停官網訂購';
 }
 
@@ -176,7 +179,7 @@ function hpIsBoxableCup(item) {
 function hpCartBoxableCups() {
   return cart.filter(hpIsBoxableCup).reduce((n,item) => n + item.quantity, 0);
 }
-const HP_BERRY_PICKUP = '僅限 12/25（五）、12/26（六）門市自取';
+const HP_BERRY_PICKUP = '僅限 01/01（五）、01/02（六）門市預約取貨';
 function applyWebProductCatalog(snapshot) {
   if (!snapshot || snapshot.success !== true || snapshot.version !== WEB_PRODUCT_VERSION ||
       snapshot.schema !== WEB_PRODUCT_SCHEMA || !Array.isArray(snapshot.products) ||
@@ -216,7 +219,7 @@ function applyWebProductCatalog(snapshot) {
       if (hpIsSeasonalBerry(record)) {
         if (category !== 'panna' || record.boxable !== false || (fulfillmentMask & ~1) ||
             !Array.isArray(record.scheduledDates) || record.scheduledDates.length !== 0 ||
-            JSON.stringify(record.fulfillmentDates) !== '["2026-12-25","2026-12-26"]') {
+            JSON.stringify(record.fulfillmentDates) !== '["2027-01-01","2027-01-02"]') {
           throw new Error('季節限定商品設定異常，請重新整理');
         }
       } else if (id < 100 && !(id >= 27 && id <= 31 && category === 'cake')) throw new Error('商品編號格式異常');
@@ -224,9 +227,14 @@ function applyWebProductCatalog(snapshot) {
       catalog[id] = HelloPannaPricing.productDefinition(name,settings[id].price,category);
     }
     const availableMask = salePaused ? 0 : fulfillmentMask;
-    catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask:availableMask};
+    const pickupWeekdays = record.pickupWeekdays;
+    if (pickupWeekdays !== undefined && (!Array.isArray(pickupWeekdays) || !pickupWeekdays.length ||
+        pickupWeekdays.length > 7 || pickupWeekdays.some(day => !Number.isInteger(day) || day < 0 || day > 6))) {
+      throw new Error('商品自取日設定異常，請重新整理');
+    }
+    catalog[id] = {...catalog[id], minimumQuantity, fulfillmentMask:availableMask, pickupWeekdays};
     if (hpIsSeasonalBerry(record)) catalog[id] = {...catalog[id], boxable:false, fulfillmentDates:record.fulfillmentDates.slice(), scheduledDates:record.scheduledDates.slice()};
-    products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask:availableMask,salePaused,custom:!base};
+    products[id] = {id,name,category,images,leadDays,minimumQuantity,fulfillmentMask:availableMask,salePaused,custom:!base,pickupWeekdays};
   }
   if (Object.keys(defaults).some(id => !defaults[id].bag && !products[id])) throw new Error('商品資料不完整');
   const changed = JSON.stringify(products) !== JSON.stringify(webCatalogProducts) ||
@@ -417,7 +425,7 @@ function startPublicProductCatalog() {
         nodes.minimum.textContent = product.salePaused ? '停售' : webProductMinimumLabel(id);
         nodes.link.hidden = product.salePaused || (hpIsSeasonalBerry(product) && !product.fulfillmentMask);
         nodes.subtitle.textContent = edits.subtitle ?? original.subtitle;
-        if (hpIsSeasonalBerry(product) && !product.salePaused) {
+        if ((hpIsSeasonalBerry(product) || product.pickupWeekdays) && !product.salePaused) {
           nodes.subtitle.textContent = [nodes.subtitle.textContent, webProductFulfillmentLabel(id)].filter(Boolean).join('｜');
         }
         nodes.netWeight.textContent = edits.netWeight === undefined ? original.netWeight :

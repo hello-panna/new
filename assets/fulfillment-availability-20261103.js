@@ -5,11 +5,13 @@ function fulfillmentModeBit(mode){return ({pickup:1,delivery:2,scheduled:4,'è‡ªå
 function fulfillmentDateKey(value){const m=String(value||'').match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?=\s|T|$)/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):'';}
 function fulfillmentToday(now=new Date()){const parts=new Date(now.getTime()+8*3600000).toISOString().slice(0,10).split('-').map(Number);return new Date(parts[0],parts[1]-1,parts[2],12);}
 function hpAllowedProductDate(items,value,mode){
-  const day=fulfillmentDateKey(value),catalog=webOrderCatalog();
+  const day=fulfillmentDateKey(value),catalog=webOrderCatalog(),bit=fulfillmentModeBit(mode);
+  const weekday=bit===1&&day?new Date(day+'T00:00:00Z').getUTCDay():-1;
   return (items||[]).every(item=>{
     const product = catalog[item?.id];
-    if (product?.fulfillmentDates && mode && !(product.fulfillmentMask & fulfillmentModeBit(mode))) return false;
-    const dates=fulfillmentModeBit(mode)===4 && product?.scheduledDates ? product.scheduledDates : product?.fulfillmentDates;
+    if (product?.fulfillmentDates && mode && !(product.fulfillmentMask & bit)) return false;
+    if (bit===1 && product?.pickupWeekdays && !product.pickupWeekdays.includes(weekday)) return false;
+    const dates=bit===4 && product?.scheduledDates ? product.scheduledDates : product?.fulfillmentDates;
     return !dates || dates.includes(day);
   });
 }
